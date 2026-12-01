@@ -30,6 +30,9 @@ input,select,textarea{width:100%;background:var(--inp);border:1px solid var(--bd
 .ir,.mr{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .ir .in{flex:1;min-width:0}.ir input,.mr .p{width:90px;flex:none}.ir .q{width:58px}.mr input:first-child{flex:1}
 .x{background:none;border:0;color:var(--ac);font-size:24px;padding:0 8px}
+#vbar{display:none;background:var(--gold);color:#222;text-align:center;padding:6px 10px;font-size:13px;font-weight:600}.vo #vbar{display:block}
+#vn{display:none}.vo #t0>*{display:none!important}.vo #t0>#vn{display:block!important}
+.vo #r3,.vo #be,.vo #bd,.vo #hp,.vo #sr span,.vo #dnc,.vo #ol .x,.vo #bkb,.vo #mnt,.vo #t3>.card:nth-of-type(2),.vo #t3 .card>.r,.vo #t3 .card>small{display:none!important}.vo .dot b::after{display:none}
 .tpb{background:var(--inp);border:1.5px solid var(--bd);border-radius:20px;padding:8px 14px;font-weight:600}.tpb.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .th{font-weight:700;color:var(--gold);margin:12px 0 6px}.tbx{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:10px}
 .tr{display:flex;justify-content:space-between;padding:5px 0}.tr.t{font-weight:700;font-size:20px;border-top:2px solid var(--ac);margin-top:4px;padding-top:8px}
@@ -53,8 +56,10 @@ nav button.on{color:var(--ac);font-weight:700}
 </style></head><body>
 <div id="app">
 <div class="hd"><img id="lg" alt=""><div><b>Bombay Zaika</b><small>Bill &amp; invoice</small></div><button id="th">◐</button></div>
+<div id="vbar">👁 View only – you can look at everything but can't change anything</div>
 <main>
 <section id="t0">
+<div class="card" id="vn">New bills can only be made on the phones that are allowed to edit. Use History, Customers, Menu, Orders and Delivery to look at the data.</div>
 <div class="card"><label>Customer name</label><div style="position:relative"><input id="cn" autocomplete="off"><div id="sg" hidden></div></div>
 <div class="r"><div><label>Date (delivery day)</label><input id="cd" type="date"></div><div><label>WhatsApp (with country code)</label><input id="cp" type="tel" placeholder="+98…"></div></div><div class="r"><div><label>Order type</label><select id="ot"><option value="d">Delivery</option><option value="p">Pick-up</option></select></div><div><label>Time (optional)</label><input id="tm" type="time"></div></div></div>
 <div class="card"><h3>Menu</h3><div id="mb"></div></div>
@@ -79,9 +84,9 @@ nav button.on{color:var(--ac);font-weight:700}
 <button class="b" id="brs" style="margin-top:8px">Restore backup</button></div>
 </section>
 <section id="t4" hidden><div id="ol"></div></section>
-<section id="t5" hidden><div class="card"><label style="margin-top:0">Deliveries on</label><input type="date" id="dday"><div id="dres" style="margin-top:8px"></div></div><div class="card" id="dtot"></div><div id="dli"></div><div class="card"><label>Add delivery man</label><div class="r"><input id="dn" placeholder="Name"><button class="gd s" id="da">Add</button></div></div></section>
+<section id="t5" hidden><div class="card"><label style="margin-top:0">Deliveries on</label><input type="date" id="dday"><div id="dres" style="margin-top:8px"></div></div><div class="card" id="dtot"></div><div id="dli"></div><div class="card" id="dnc"><label>Add delivery man</label><div class="r"><input id="dn" placeholder="Name"><button class="gd s" id="da">Add</button></div></div></section>
 <div id="syn" style="text-align:center;color:var(--mu);font-size:13px;padding:8px 0 0" hidden></div>
-<div id="ver" style="text-align:center;color:var(--mu);font-size:12px;padding:6px 0 2px">Version 20 · tap to check for update</div>
+<div id="ver" style="text-align:center;color:var(--mu);font-size:12px;padding:6px 0 2px">Version 22 · tap to check for update</div>
 </main>
 <div id="lgn" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);padding:calc(30px + env(safe-area-inset-top,0px)) 16px 30px;overflow:auto"><div class="card" style="max-width:380px;margin:0 auto"><h3>Sign in to sync</h3><small style="color:var(--mu)">Use the same email and password on every device.</small><label>Email</label><input id="lge" type="email" autocomplete="username" autocapitalize="none"><label>Password</label><input id="lgp" type="password" autocomplete="current-password"><button class="b" id="lgb" style="width:100%;margin-top:12px">Sign in</button><button class="gd" id="lgg" style="width:100%;margin-top:8px">Sign in with Google</button><button class="g" id="lgs" style="width:100%;margin-top:8px">Use without sync on this phone</button><div id="lgm" style="color:var(--ac);margin-top:8px"></div></div></div>
 <nav id="nv"><button class="on"><b>🧾</b>New bill</button><button><b>📜</b>History</button><button><b>👥</b>Customers</button><button><b>🍽</b>Menu</button><button><b>📦</b>Orders</button><button><b>🛵</b>Delivery</button></nav>
@@ -108,7 +113,9 @@ const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getF
 const LGI=new Image();LGI.src=LG;$('lg').src=LG;
 function load(){try{const j=JSON.parse(localStorage.getItem('bz'));if(j&&j.bills&&j.menu)return j}catch(e){}return{bills:[],menu:[{n:'Malai Seekh Biryani',p:330000}],next:1}}
 let S=load();S.orders=S.orders||[];S.men=S.men||['Snap','Ghazi','Mahdi','Naqvi'];S.dpay=S.dpay||[];normT();
-const save=()=>{S._u=Date.now();try{localStorage.setItem('bz',JSON.stringify(S))}catch(e){toast('Could not save on this phone')}cloudPush()};
+let vo=false;try{vo=localStorage.getItem('bzvo')==='1'}catch(e){}
+const VIEWERS=['qom.str@gmail.com'];
+const save=()=>{if(vo){toast('View only – nothing was changed');try{const t=localStorage.getItem('bz');if(t){S=JSON.parse(t);normT()}}catch(e){}setTimeout(()=>tab(cur_tab),0);return}ensureIds();S._u=Date.now();try{localStorage.setItem('bz',JSON.stringify(S))}catch(e){toast('Could not save on this phone')}cloudPush()};
 function toast(m){const t=$('ts');t.textContent=m;t.hidden=false;clearTimeout(t.h);t.h=setTimeout(()=>t.hidden=true,2600)}
 function calc(b){const sub=b.items.reduce((s,i)=>s+i.q*i.p,0),dc=b.dt==='p'?Math.round(sub*Math.min(b.dv,100)/100):Math.min(b.dv,sub),total=sub-dc+b.del;return{sub,dc,total,bal:total-b.rec}}
 function w(n){const a='One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen'.split(' '),t='_ _ Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety'.split(' ');
@@ -235,11 +242,12 @@ const f=fmt(num(v));if(f===v)return;t.value=f;let p=0,k=0;while(p<f.length&&k<n)
 const cm=c=>{const q=$('cs').value.trim().toLowerCase();if(!q)return true;const qd=dg(q);return c.name.toLowerCase().includes(q)||(qd!==''&&dg(c.ph||'').includes(qd))};
 function renderCust(){const m={};[...S.bills].forEach(b=>{const k=b.name.trim().toLowerCase(),c=m[k]||(m[k]={name:b.name||'Walk-in',ph:'',n:0,tot:0,bal:0,bills:[]}),t=calc(b);c.name=b.name||c.name;if(b.phone)c.ph=b.phone;c.n++;c.tot+=t.total;c.bal+=t.bal;c.bills.unshift(b)});
 CL=Object.values(m).sort((a,b)=>b.bal-a.bal);$('ct').innerHTML=`<small style="color:var(--mu)">Total owed to you</small><div style="font-size:26px;font-weight:700;color:var(--ac)">${fmt(CL.reduce((s,c)=>s+c.bal,0))} Toman</div>`;
-$('cl2').innerHTML=CL.map((c,i)=>!cm(c)?'':`<div class="row" onclick="oc(${i})"><div class="gr"><b>${E(c.name)}</b><small>${c.n} bill${c.n>1?'s':''} · ordered ${fmt(c.tot)}</small></div><div class="rt ${c.bal>0?'due':'ok'}"><b>${c.bal>0?fmt(c.bal):'Paid'}</b></div></div>`+(i===ci?(c.bal>0?`<div class="card"><label>Receive payment (applied to the oldest unpaid bills first)</label><div class="r"><input id="cpa" inputmode="numeric" placeholder="Amount"><button class="gd s" onclick="cpay(${i})">Apply</button></div><label style="display:flex;align-items:center;gap:10px;font-size:17px;color:var(--tx);margin-top:10px"><input type="checkbox" id="cpf" style="width:26px;height:26px;flex:none" onchange="cclr(${i})"> Cleared in full (${fmt(c.bal)})</label></div>`:'')+(rno?`<div class="card"><label>Rename customer (changes all their bills)</label><div class="r"><input id="rn" value="${E(c.name)}"><button class="gd s" onclick="rnc(${i})">Save name</button></div></div>`:'')+`<div class="r" style="margin-bottom:8px">${c.bills.some(b=>calc(b).bal>0)?`<button class="g" onclick="stm(${i})">📄 Statement</button><button class="g" onclick="rmd(${i})">💬 Remind</button>`:''}<button class="g s" onclick="rnt()">✎ Rename</button></div>`+c.bills.map(brow).join(''):'')).join('')||($('cs').value.trim()?'<p style="color:var(--mu)">No customers found.</p>':'')}
+$('cl2').innerHTML=CL.map((c,i)=>!cm(c)?'':`<div class="row" onclick="oc(${i})"><div class="gr"><b>${E(c.name)}</b><small>${c.n} bill${c.n>1?'s':''} · ordered ${fmt(c.tot)}</small></div><div class="rt ${c.bal>0?'due':'ok'}"><b>${c.bal>0?fmt(c.bal):'Paid'}</b></div></div>`+(i===ci?(c.bal>0&&!vo?`<div class="card"><label>Receive payment (applied to the oldest unpaid bills first)</label><div class="r"><input id="cpa" inputmode="numeric" placeholder="Amount"><button class="gd s" onclick="cpay(${i})">Apply</button></div><label style="display:flex;align-items:center;gap:10px;font-size:17px;color:var(--tx);margin-top:10px"><input type="checkbox" id="cpf" style="width:26px;height:26px;flex:none" onchange="cclr(${i})"> Cleared in full (${fmt(c.bal)})</label></div>`:'')+(rno&&!vo?`<div class="card"><label>Rename customer (changes all their bills)</label><div class="r"><input id="rn" value="${E(c.name)}"><button class="gd s" onclick="rnc(${i})">Save name</button></div></div>`:'')+`<div class="r" style="margin-bottom:8px">${c.bills.some(b=>calc(b).bal>0)?`<button class="g" onclick="stm(${i})">📄 Statement</button>${vo?'':`<button class="g" onclick="rmd(${i})">💬 Remind</button>`}`:''}${vo?'':'<button class="g s" onclick="rnt()">✎ Rename</button>'}</div>`+c.bills.map(brow).join(''):'')).join('')||($('cs').value.trim()?'<p style="color:var(--mu)">No customers found.</p>':'')}
 $('cs').oninput=renderCust;
 function oc(i){ci=ci===i?-1:i;rno=false;renderCust()}
 let tedit=false,tdc=-1,mntv='Extras';
 function renderMenu(){
+if(vo){$('ml').innerHTML=S.topics.map(t=>{const it=S.menu.filter(m=>tpOf(m)===t);return it.length?`<div class="th">${E(t)}</div>`+it.map(m=>`<div class="tr"><span>${E(m.n)}</span><span>${fmt(m.p)}</span></div>`).join(''):''}).join('')||'<small>No menu items yet.</small>';return}
 const opts=sel=>S.topics.map(t=>`<option${t===sel?' selected':''}>${E(t)}</option>`).join('');
 let h='<div style="text-align:right;margin-bottom:6px"><a href="#" onclick="tpEdit();return false" style="color:var(--ac);font-weight:600">'+(tedit?'Done':'Edit topics')+'</a></div>';
 if(tedit)h+='<div class="tbx">'+S.topics.map((t,i)=>t==='Extras'?'<div class="mr"><input value="Extras" disabled><small style="color:var(--mu)">fixed</small></div>':`<div class="mr"><input value="${E(t)}" onchange="tpRen(${i},this.value)"><button class="x" style="${tdc===i?'font-size:14px;font-weight:700':''}" onclick="tpDel(${i})">${tdc===i?'Delete?':'×'}</button></div>`).join('')+'<div class="r" style="margin-top:6px"><input id="tnn" placeholder="New topic"><button class="gd s" onclick="tpAdd()">Add</button></div><small style="color:var(--mu)">Deleting a topic moves its items to Extras.</small></div>';
@@ -253,14 +261,14 @@ function tpAdd(){const v=$('tnn').value.trim();if(!v)return;if(v.toLowerCase()==
 const mn=(i,v)=>{if(v.trim()){S.menu[i].n=v.trim();save()}},mp=(i,v)=>{S.menu[i].p=num(v);save()},md=i=>{S.menu.splice(i,1);save();renderMenu()};
 $('ma').onclick=()=>{const n=$('mnn').value.trim();if(!n)return;mntv=$('mnt').value;S.menu.push({n,p:num($('mnp').value),t:mntv});$('mnn').value=$('mnp').value='';save();renderMenu()};
 $('bc').onclick=async()=>{const t=bkText();$('bk').value=t;$('bk').select();try{await navigator.clipboard.writeText(t);toast('Backup copied')}catch(e){try{document.execCommand('copy');toast('Backup copied')}catch(e2){toast('Select the text and copy it')}}};
-$('brs').onclick=()=>{if($('brs').textContent!=='Restore backup'){try{const j=JSON.parse($('br').value);if(!Array.isArray(j.bills)||!Array.isArray(j.menu))throw 0;S={men:j.men||['Snap','Ghazi','Mahdi','Naqvi'],dpay:j.dpay||[],orders:j.orders||[],bills:j.bills,menu:j.menu,next:j.next||Math.max(0,...j.bills.map(b=>b.no||0))+1,topics:j.topics};normT();save();d=newDraft();loadForm();renderMenu();$('br').value='';toast('Backup restored')}catch(e){toast('That is not a valid backup')}$('brs').textContent='Restore backup'}else{$('brs').textContent='Tap again: replaces all data';setTimeout(()=>$('brs').textContent='Restore backup',4000)}};
+$('brs').onclick=()=>{if($('brs').textContent!=='Restore backup'){try{const j=JSON.parse($('br').value);if(!Array.isArray(j.bills)||!Array.isArray(j.menu))throw 0;S={men:j.men||['Snap','Ghazi','Mahdi','Naqvi'],dpay:j.dpay||[],orders:j.orders||[],bills:j.bills,menu:j.menu,next:j.next||Math.max(0,...j.bills.map(b=>b.no||0))+1,topics:j.topics,_v2:S._v2,lastBackup:S.lastBackup};assignIds(S,true);normT();save();d=newDraft();loadForm();renderMenu();$('br').value='';toast('Backup restored')}catch(e){toast('That is not a valid backup')}$('brs').textContent='Restore backup'}else{$('brs').textContent='Tap again: replaces all data';setTimeout(()=>$('brs').textContent='Restore backup',4000)}};
 /* ---------- orders ---------- */
 $('so').onclick=()=>{if(d.saved)return toast('This is already a saved bill. Tap Clear / start a new bill first');if(!d.items.length)return toast('Add at least one item');if(!d.oid)d.oid=Date.now();const i=S.orders.findIndex(o=>o.oid===d.oid);i<0?S.orders.push(d):S.orders[i]=d;save();toast('Order saved - see Orders tab');d=newDraft();loadForm()};
 let od=-1;
 const tf=t=>{const[h,m]=t.split(':').map(Number);return (h%12||12)+':'+String(m).padStart(2,'0')+' '+(h<12?'AM':'PM')};
 function orow(o){return `<div class="row"><div class="gr" onclick="lo(${o.oid})"><b>${E(o.name||'Walk-in')} <span class="tag ${o.ot==='p'?'pk':'dl'}">${o.ot==='p'?'PICK-UP':'DELIVERY'}</span>${o.tm?` <span class="tag tm">🕔 ${tf(o.tm)}</span>`:''}</b><small>${o.ot==='p'?'Pick-up':'Deliver'} ${dmy(o.date)} · ${E(o.items.map(i=>i.q+'× '+i.n).join(', '))}</small></div><div class="rt"><b>${fmt(calc(o).total)}</b></div><button class="x" onclick="dro(${o.oid})">${od===o.oid?'Sure?':'×'}</button></div>`}
 function renderOrders(){const l=[...S.orders].sort((a,b)=>a.date.localeCompare(b.date)||((a.tm?0:1)-(b.tm?0:1))||(a.tm||'').localeCompare(b.tm||'')),main=prepList(l)+l.map(orow).join('');$('ol').innerHTML=main||'<p style="color:var(--mu)">No orders waiting. On New bill, add the customer and items, then tap Save as order.</p>'}
-function lo(id){d=S.orders.find(o=>o.oid===id);loadForm();tab(0);toast('Order loaded - check it, then preview the invoice')}
+function lo(id){if(vo)return;d=S.orders.find(o=>o.oid===id);loadForm();tab(0);toast('Order loaded - check it, then preview the invoice')}
 function dro(id){if(od===id){S.orders=S.orders.filter(o=>o.oid!==id);od=-1;save()}else od=id;renderOrders()}
 /* ---------- edit bill, prep list, backup reminder ---------- */
 $('be').onclick=()=>{d=JSON.parse(JSON.stringify(cur));d.edit=true;loadForm();$('ov').hidden=true;tab(0);toast('Editing invoice #'+d.no+'. Preview, then Save bill')};
@@ -323,7 +331,7 @@ $('dres').innerHTML=db.length?`<b style="font-size:19px">${db.length} deliver${d
 $('dday').onchange=$('dday').oninput=()=>renderDay();
 function renderDel(){renderDay();DL=dnames().map(n=>{const bs=S.bills.filter(b=>b.dm===n),ps=S.dpay.filter(p=>p.m===n),e=bs.reduce((s,b)=>s+earn(b),0),p=ps.reduce((s,x)=>s+x.amt,0);return{n,bs,ps,e,p,o:e-p}});
 $('dtot').innerHTML=`<small style="color:var(--mu)">Total you owe delivery men</small><div style="font-size:26px;font-weight:700;color:var(--ac)">${fmt(DL.reduce((s,x)=>s+Math.max(x.o,0),0))} Toman</div>`;
-$('dli').innerHTML=DL.map((x,i)=>`<div class="row" onclick="dxo(${i})"><div class="gr"><b>${E(x.n)}</b><small>${x.bs.length} deliveries · earned ${fmt(x.e)} · paid ${fmt(x.p)}</small></div><div class="rt ${x.o>0?'due':'ok'}"><b>${x.o>0?fmt(x.o):x.o<0?'Advance '+fmt(-x.o):'Settled'}</b></div></div>`+(x.n===dx?`<div class="card"><label>Pay ${E(x.n)} (Toman)</label><div class="r"><input id="dpi" inputmode="numeric"><button class="gd s" onclick="dpy(${i})">Record payment</button></div><h3 style="margin-top:14px">Deliveries</h3>${x.bs.slice().reverse().map(b=>`<div class="tr"><span>#${b.no} ${E(b.name||'Walk-in')} · ${dmy(b.date)}</span><span>${fmt(earn(b))}</span></div>`).join('')||'<small>None yet</small>'}<h3 style="margin-top:14px">Payments to him</h3>${x.ps.slice().reverse().map(p=>`<div class="tr"><span>${dmy(p.date)}</span><span>${fmt(p.amt)} <button class="x" style="font-size:18px" onclick="dpd(${p.id})">×</button></span></div>`).join('')||'<small>None yet</small>'}${S.men.includes(x.n)?`<button class="g" style="width:100%;margin-top:12px" onclick="drm(${i})">Remove from list</button>`:''}</div>`:'')).join('')}
+$('dli').innerHTML=DL.map((x,i)=>`<div class="row" onclick="dxo(${i})"><div class="gr"><b>${E(x.n)}</b><small>${x.bs.length} deliveries · earned ${fmt(x.e)} · paid ${fmt(x.p)}</small></div><div class="rt ${x.o>0?'due':'ok'}"><b>${x.o>0?fmt(x.o):x.o<0?'Advance '+fmt(-x.o):'Settled'}</b></div></div>`+(x.n===dx?`<div class="card">${vo?'':`<label>Pay ${E(x.n)} (Toman)</label><div class="r"><input id="dpi" inputmode="numeric"><button class="gd s" onclick="dpy(${i})">Record payment</button></div>`}<h3 style="margin-top:14px">Deliveries</h3>${x.bs.slice().reverse().map(b=>`<div class="tr"><span>#${b.no} ${E(b.name||'Walk-in')} · ${dmy(b.date)}</span><span>${fmt(earn(b))}</span></div>`).join('')||'<small>None yet</small>'}<h3 style="margin-top:14px">Payments to him</h3>${x.ps.slice().reverse().map(p=>`<div class="tr"><span>${dmy(p.date)}</span><span>${fmt(p.amt)} ${vo?'':`<button class="x" style="font-size:18px" onclick="dpd(${p.id})">×</button>`}</span></div>`).join('')||'<small>None yet</small>'}${!vo&&S.men.includes(x.n)?`<button class="g" style="width:100%;margin-top:12px" onclick="drm(${i})">Remove from list</button>`:''}</div>`:'')).join('')}
 const dxo=i=>{dx=dx===DL[i].n?'':DL[i].n;renderDel()};
 const dpy=i=>{const a=num($('dpi').value);if(!a)return;S.dpay.push({id:Date.now(),m:DL[i].n,amt:a,date:today()});save();renderDel();toast('Payment recorded')};
 const dpd=id=>{S.dpay=S.dpay.filter(p=>p.id!==id);save();renderDel()};
@@ -338,28 +346,93 @@ $('th').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dat
 
 /* ---------- cloud sync (Firebase) ---------- */
 const FB={apiKey:"AIzaSyDdXrvzlDFsEmlEJHrsPv3Bt-GzPpnrOlU",authDomain:"bz-32932.firebaseapp.com",projectId:"bz-32932",appId:"1:89943860981:web:b2d91f98feb17424ca07bc"};
-const DEV=Math.random().toString(36).slice(2);let fdoc=null,pT=null,skipSync=false;
+const DEV=Math.random().toString(36).slice(2);let skipSync=false;
 const syn=m=>{const e=$('syn');e.hidden=!m;e.textContent=m||''};
-function cloudPush(){if(!fdoc)return;clearTimeout(pT);pT=setTimeout(()=>{fdoc.set({data:JSON.stringify(S),u:S._u||Date.now(),by:DEV}).then(()=>syn('☁ Synced')).catch(()=>syn('☁ Could not sync – will retry'))},300);syn('☁ Syncing…')}
-function adopt(r){let j;try{j=JSON.parse(r.data)}catch(e){return}if(!j||!Array.isArray(j.bills)||!Array.isArray(j.menu))return;
-S=j;S.orders=S.orders||[];S.men=S.men||['Snap','Ghazi','Mahdi','Naqvi'];S.dpay=S.dpay||[];normT();S._u=r.u;try{localStorage.setItem('bz',JSON.stringify(S))}catch(e){}
-const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))tab(cur_tab)}
-function startSync(){
-fdoc=firebase.firestore().collection('zaika').doc('data');let first=true;
-fdoc.onSnapshot({includeMetadataChanges:true},snap=>{
- if(first){if(snap.metadata.fromCache)return;first=false;
-  if(!snap.exists){cloudPush();return}
-  const r=snap.data(),has=S.bills.length||S.orders.length;
-  if(has&&!S._u0&&r.u!==S._u&&!confirm('The cloud already has saved data.\n\nOK = use the cloud data (replaces this phone)\nCancel = upload THIS phone\'s data to the cloud (replaces cloud)')){S._u=Date.now();S._u0=1;cloudPush();return}
-  S._u0=1;adopt(r);syn('☁ Synced');return}
- if(!snap.exists||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
- const r=snap.data();if(r.by!==DEV&&r.u>(S._u||0)){adopt(r);syn('☁ Synced')}
-},e=>syn(e&&e.code==='permission-denied'?'☁ This account is not allowed':'☁ Offline – changes sync later'));
-}
+/* one Firestore document per bill / order / menu item / driver payment, so phones merge instead of overwriting each other */
+const COLS={bills:'zdb_bills',orders:'zdb_orders',menu:'zdb_menu',dpay:'zdb_dpay'},KS=Object.keys(COLS);
+let fs=null,mref=null,SY={bills:{},orders:{},menu:{},dpay:{}},SYM='',SYN=0,ready=false,starting=false,pT=null,retryT=null,unsubs=[];
+try{const x=JSON.parse(localStorage.getItem('bzsy'));if(x&&x.SY){SY=x.SY;SYM=x.SYM||'';SYN=x.SYN||0}}catch(e){}
+KS.forEach(k=>{SY[k]=SY[k]||{}});
+const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)};
+const sig=r=>hsh(JSON.stringify(r,(k,v)=>k==='_m'?undefined:v));
+const rnd=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const did=(k,r)=>k==='dpay'?'p'+r.id:r.id;
+const metaSig=()=>hsh(JSON.stringify([S.men,S.topics]));
+function setRec(l,r){Object.keys(l).forEach(x=>delete l[x]);Object.assign(l,r)}
+function assignIds(X,leg){const seen={};
+(X.bills||[]).forEach(b=>{if(!b.id)b.id=leg&&b.no?'b'+b.no:'b'+rnd();if(b.ct===undefined)b.ct=leg?0:Date.now()});
+(X.orders||[]).forEach(o=>{if(!o.id)o.id='o'+(o.oid||rnd())});
+(X.menu||[]).forEach(m=>{if(!m.id){if(leg){const h='m'+hsh(m.n+'|'+m.p);seen[h]=(seen[h]||0)+1;m.id=seen[h]>1?h+'-'+seen[h]:h}else m.id='m'+rnd()}});
+(X.dpay||[]).forEach(p=>{if(p.id===undefined)p.id=Date.now()+Math.floor(Math.random()*1000)})}
+const ensureIds=()=>assignIds(S,!S._v2);
+const sortB=()=>S.bills.sort((a,b)=>(a.no||0)-(b.no||0));
+function persist(){try{localStorage.setItem('bz',JSON.stringify(S));localStorage.setItem('bzsy',JSON.stringify({SY,SYM,SYN}))}catch(e){}}
+function fixDup(){if(vo)return 0;const g={};S.bills.forEach(b=>{if(b.no)(g[b.no]=g[b.no]||[]).push(b)});let n=0;
+Object.values(g).forEach(a=>{if(a.length<2)return;a.sort((x,y)=>(x.ct||0)-(y.ct||0)||String(x.id).localeCompare(String(y.id)));a.slice(1).forEach(b=>{b.no=S.next++;n++})});
+if(n){sortB();toast(n+' invoice number clash fixed – check History')}return n}
+function fixNext(){S.next=Math.max(S.next||1,Math.max(0,...S.bills.map(b=>b.no||0))+1)}
+function rerender(){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))tab(cur_tab)}
+function afterApply(){sortB();fixNext();const f=fixDup();persist();if(f)save();rerender();syn('☁ Synced')}
+function cloudPush(){if(!ready||vo)return;clearTimeout(pT);syn('☁ Syncing…');pT=setTimeout(pushDiff,300)}
+function failMsg(e){syn(e&&e.code==='empty'?'☁ Waiting for the owner’s data…':e&&e.code==='permission-denied'?'☁ This account is not allowed':'☁ Could not sync – will retry')}
+function pushDiff(){if(!ready||vo)return;ensureIds();const ops=[],fin=[];
+KS.forEach(k=>{const col=fs.collection(COLS[k]),seen={};
+S[k].forEach(r=>{const id=did(k,r),h=sig(r);seen[id]=1;if(SY[k][id]!==h){r._m=Date.now();ops.push({t:'s',ref:col.doc(id),d:{j:JSON.stringify(r),m:r._m,by:DEV}});fin.push(()=>{SY[k][id]=h})}});
+Object.keys(SY[k]).forEach(id=>{if(!seen[id]){ops.push({t:'d',ref:col.doc(id)});fin.push(()=>{delete SY[k][id]})}})});
+const mm=metaSig(),md={};if(SYM!==mm){md.men=S.men;md.topics=S.topics}if(SYN!==S.next)md.next=S.next;
+if(Object.keys(md).length){ops.push({t:'m',ref:mref,d:md});fin.push(()=>{SYM=mm;SYN=md.next!==undefined?md.next:SYN})}
+if(!ops.length){syn('☁ Synced');return}
+const ch=[];for(let i=0;i<ops.length;i+=400)ch.push(ops.slice(i,i+400));
+Promise.all(ch.map(c=>{const b=fs.batch();c.forEach(o=>o.t==='s'?b.set(o.ref,o.d):o.t==='d'?b.delete(o.ref):b.set(o.ref,o.d,{merge:true}));return b.commit()})).then(()=>{fin.forEach(f=>f());persist();syn('☁ Synced')}).catch(failMsg)}
+function applyOne(k,type,id,data){const l=S[k].find(r=>did(k,r)===id);
+if(type==='removed'){if(l&&SY[k][id]!==undefined&&sig(l)===SY[k][id]){S[k]=S[k].filter(r=>r!==l);delete SY[k][id];return true}return false}
+let r;try{r=JSON.parse(data.j)}catch(e){return false}const h=sig(r);
+if(!l){if(SY[k][id]!==undefined)return false;S[k].push(r);SY[k][id]=h;return true}
+if(sig(l)!==SY[k][id])return false;
+if(SY[k][id]===h){l._m=r._m;return false}
+setRec(l,r);SY[k][id]=h;return true}
+function attach(){unsubs.forEach(u=>u());unsubs=[];
+KS.forEach(k=>unsubs.push(fs.collection(COLS[k]).onSnapshot(snap=>{if(snap.metadata.fromCache)return;let ch=false;
+snap.docChanges().forEach(c=>{if(c.doc.metadata.hasPendingWrites)return;if(applyOne(k,c.type,c.doc.id,c.doc.data()))ch=true});if(ch)afterApply()},failMsg)));
+unsubs.push(mref.onSnapshot(snap=>{if(snap.metadata.fromCache||snap.metadata.hasPendingWrites||!snap.exists)return;const r=snap.data();let ch=false;
+if(metaSig()===SYM&&(r.men||r.topics)){const nm=r.men||S.men,nt=r.topics||S.topics;if(hsh(JSON.stringify([nm,nt]))!==SYM){S.men=nm;S.topics=nt;SYM=metaSig();ch=true}}
+if((r.next||0)>(S.next||0)){S.next=r.next;ch=true}
+if(ch){normT();afterApply()}},failMsg))}
+async function migrate(){let B=null,bu=0;
+try{const o=await fs.collection('zaika').doc('data').get({source:'server'});if(o.exists){const r=o.data();B=JSON.parse(r.data);bu=r.u||0}}catch(e){if(e&&e.code==='permission-denied')throw e}
+ensureIds();const lu=S._u||1;
+if(B&&Array.isArray(B.bills)){B.orders=B.orders||[];B.dpay=B.dpay||[];B.menu=B.menu||[];assignIds(B,true);
+KS.forEach(k=>{const m={};S[k].forEach(r=>{if(r._m===undefined)r._m=lu;m[did(k,r)]=r});B[k].forEach(r=>{if(r._m===undefined)r._m=bu||1;const id=did(k,r),l=m[id];if(!l||r._m>(l._m||0))m[id]=r});S[k]=Object.values(m)});
+if(bu>lu){S.men=B.men||S.men;S.topics=B.topics||S.topics}S.next=Math.max(S.next||1,B.next||1)}
+else KS.forEach(k=>S[k].forEach(r=>{if(r._m===undefined)r._m=lu}));
+normT();sortB();fixNext();fixDup();
+const ops=[];KS.forEach(k=>S[k].forEach(r=>ops.push([fs.collection(COLS[k]).doc(did(k,r)),{j:JSON.stringify(r),m:r._m,by:DEV}])));
+for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(o=>b.set(o[0],o[1]));await b.commit()}
+await mref.set({v:2,mig:Date.now(),men:S.men,topics:S.topics,next:S.next});
+SY={bills:{},orders:{},menu:{},dpay:{}};KS.forEach(k=>S[k].forEach(r=>{SY[k][did(k,r)]=sig(r)}));SYM=metaSig();SYN=S.next}
+async function join(rm){const joining=!S._v2;if(joining){try{localStorage.setItem('bz_spare',JSON.stringify(S))}catch(e){}SY={bills:{},orders:{},menu:{},dpay:{}}}
+ensureIds();const sn=await Promise.all(KS.map(k=>fs.collection(COLS[k]).get({source:'server'})));
+KS.forEach((k,x)=>{const rem={};sn[x].forEach(d=>{try{rem[d.id]=JSON.parse(d.data().j)}catch(e){}});const loc={},out=[];S[k].forEach(r=>{loc[did(k,r)]=r});
+S[k].forEach(l=>{const id=did(k,l),r=rem[id];
+if(r){const keep=joining?((l._m||0)>(r._m||0)):(sig(l)!==SY[k][id]);if(!keep){setRec(l,r);SY[k][id]=sig(r)}out.push(l)}
+else{const was=SY[k][id]!==undefined;if(joining?(((l._m||0)>(rm.mig||0))||((l.ct||0)>(rm.mig||0))):(!was||sig(l)!==SY[k][id]))out.push(l);else delete SY[k][id]}});
+Object.keys(rem).forEach(id=>{if(!loc[id]&&!(SY[k][id]!==undefined&&!joining)){out.push(rem[id]);SY[k][id]=sig(rem[id])}});S[k]=out});
+if(joining||metaSig()===SYM){if(rm.men)S.men=rm.men;if(rm.topics)S.topics=rm.topics;normT();SYM=metaSig()}
+S.next=Math.max(S.next||1,rm.next||1);SYN=rm.next||0;sortB();fixNext();fixDup()}
+function teardown(){unsubs.forEach(u=>u());unsubs=[];ready=false;starting=false;clearTimeout(retryT);clearTimeout(pT)}
+async function startSync(){if(starting||ready)return;starting=true;
+try{fs=firebase.firestore();mref=fs.collection('zdb').doc('meta');syn('☁ Connecting…');
+const have=KS.some(k=>Object.keys(SY[k]).length);if(S._v2&&!have)S._v2=0;
+if(!S._v2){const ms=await mref.get({source:'server'});if(!ms.exists){if(vo)throw{code:'empty'};await migrate()}else await join(ms.data());S._v2=1;persist()}
+ready=true;attach();pushDiff();rerender()}
+catch(e){failMsg(e);ready=false;clearTimeout(retryT);retryT=setTimeout(startSync,15000)}
+starting=false}
+function applyView(){document.body.classList.toggle('vo',vo);if(vo&&cur_tab===0)tab(1)}
+applyView();
 function initCloud(){
 if(typeof firebase==='undefined'||FB.apiKey.startsWith('PASTE'))return;
 try{firebase.initializeApp(FB);const db=firebase.firestore();db.settings({experimentalForceLongPolling:true});db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
-firebase.auth().onAuthStateChanged(u=>{if(u){$('lgn').hidden=true;if(!fdoc)startSync()}else{fdoc=null;if(!skipSync)$('lgn').hidden=false;syn('☁ Not signed in – tap here')}})}catch(e){syn('☁ Sync unavailable')}}
+firebase.auth().onAuthStateChanged(u=>{if(u){const nv=VIEWERS.includes((u.email||'').toLowerCase());if(nv!==vo){vo=nv;try{localStorage.setItem('bzvo',nv?'1':'0')}catch(e){}applyView()}$('lgn').hidden=true;startSync()}else{teardown();if(!skipSync)$('lgn').hidden=false;syn('☁ Not signed in – tap here')}})}catch(e){syn('☁ Sync unavailable')}}
 $('syn').onclick=()=>{if(typeof firebase==='undefined'||FB.apiKey.startsWith('PASTE'))return;const u=firebase.auth().currentUser;if(!u){skipSync=false;$('lgn').hidden=false}else if(confirm('Sign out of sync on this phone?'))firebase.auth().signOut()};
 $('lgg').onclick=async()=>{$('lgm').textContent='';try{await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){$('lgm').textContent=e&&e.code==='auth/popup-closed-by-user'?'':'Google sign in failed. Check internet and allow pop-ups.'}};
 $('lgs').onclick=()=>{skipSync=true;$('lgn').hidden=true};

@@ -86,7 +86,7 @@ nav button.on{color:var(--ac);font-weight:700}
 <section id="t4" hidden><div id="ol"></div></section>
 <section id="t5" hidden><div class="card"><label style="margin-top:0">Deliveries on</label><input type="date" id="dday"><div id="dres" style="margin-top:8px"></div></div><div class="card" id="dtot"></div><div id="dli"></div><div class="card" id="dnc"><label>Add delivery man</label><div class="r"><input id="dn" placeholder="Name"><button class="gd s" id="da">Add</button></div></div></section>
 <div id="syn" style="text-align:center;color:var(--mu);font-size:13px;padding:8px 0 0" hidden></div>
-<div id="ver" style="text-align:center;color:var(--mu);font-size:12px;padding:6px 0 2px">Version 22 · tap to check for update</div>
+<div id="ver" style="text-align:center;color:var(--mu);font-size:12px;padding:6px 0 2px">Version 25 · tap to check for update</div>
 </main>
 <div id="lgn" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);padding:calc(30px + env(safe-area-inset-top,0px)) 16px 30px;overflow:auto"><div class="card" style="max-width:380px;margin:0 auto"><h3>Sign in to sync</h3><small style="color:var(--mu)">Use the same email and password on every device.</small><label>Email</label><input id="lge" type="email" autocomplete="username" autocapitalize="none"><label>Password</label><input id="lgp" type="password" autocomplete="current-password"><button class="b" id="lgb" style="width:100%;margin-top:12px">Sign in</button><button class="gd" id="lgg" style="width:100%;margin-top:8px">Sign in with Google</button><button class="g" id="lgs" style="width:100%;margin-top:8px">Use without sync on this phone</button><div id="lgm" style="color:var(--ac);margin-top:8px"></div></div></div>
 <nav id="nv"><button class="on"><b>🧾</b>New bill</button><button><b>📜</b>History</button><button><b>👥</b>Customers</button><button><b>🍽</b>Menu</button><button><b>📦</b>Orders</button><button><b>🛵</b>Delivery</button></nav>
@@ -165,13 +165,15 @@ x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.roundRect(58,bt+13,34,24,4)
 T('Payment Details',112,bt+34,'bold 26px Arial','#fff');
 [['Card No.','6037 6976 5351 8313','21px Arial',bt+84],['Sheba No.','IR65 0190 0000 0033 9554 2250 08','21px Arial',bt+121],['Card Holder Name','علی باقر اسد انیا','22px Tahoma,Arial',bt+158]].forEach(([l,v,f,y])=>{T(l,57,y,'18px Arial',GR);T(':',252,y,'18px Arial',GR);T(v,285,y,f,NAVY)});
 return c}
+function shareMsg(b){if(b.stmt)return'';const due=calc(b).bal>0;
+return(due?'از سفارش شما سپاسگزاریم. لطفاً برای تأیید سفارش، رسید پرداخت را ارسال کنید. 🙏':'از سفارش شما سپاسگزاریم. 🙏')+'\n\n'+(due?'Thank you for your order. Please send the payment receipt to confirm your order. 🙏':'Thank you for your order. 🙏')}
 function waText(b){const t=calc(b);return 'Bombay Zaika - Invoice #'+(b.no||S.next)+'\nDate: '+dmy(b.date)+'\nCustomer: '+(b.name||'-')+'\n\n'+b.items.map((i,k)=>(k+1)+'. '+i.n+' x'+i.q+' @ '+fmt(i.p)+' = '+fmt(i.q*i.p)).join('\n')+'\n\nSub total: '+fmt(t.sub)+'\nDiscount: '+fmt(t.dc)+'\nDelivery: '+fmt(b.del)+'\nTotal: '+fmt(t.total)+' Toman\nReceived: '+fmt(b.rec)+'\nBalance due: '+fmt(t.bal)+' Toman\n\nThank you!'}
 /* ---------- overlay ---------- */
 const DELTXT='🗑 Delete';
 function openInv(b,m){cur=b;mode=m;$('ov').hidden=false;$('bsv').hidden=$('bnw').hidden=$('r3').hidden=m!=='new';$('hp').hidden=m!=='hist';$('be').hidden=$('bd').hidden=m!=='hist';$('sr').children[1].hidden=$('sr').children[3].hidden=m!=='hist';$('bsv').textContent=b.saved?'Saved ✓ (update)':'Save bill';$('bd').textContent=DELTXT;$('pa').value='';upf();refInv();$('ov').scrollTop=0}
 function refInv(){cv=cur.stmt?drawStmt(cur):draw(cur);$('pimg').src=cv.toDataURL('image/png')}
 $('oc').onclick=()=>{$('ov').hidden=true;tab(cur_tab)};
-$('bs').onclick=()=>cv.toBlob(async bl=>{const f=new File([bl],(cur.stmt?'statement-'+cur.name:'invoice-'+(cur.no||S.next))+'.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Invoice'});return}}catch(e){if(e.name==='AbortError')return}toast('Press and hold the image to save or share')},'image/png');
+$('bs').onclick=()=>cv.toBlob(async bl=>{const f=new File([bl],(cur.stmt?'statement-'+cur.name:'invoice-'+(cur.no||S.next))+'.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Invoice',text:shareMsg(cur)||undefined});return}}catch(e){if(e.name==='AbortError')return}toast('Press and hold the image to save or share')},'image/png');
 $('bp').onclick=()=>{refInv();$('pimg').src=(cur.stmt?drawStmt(cur,1):draw(cur,1)).toDataURL('image/png');window.print()};
 async function pdfBlob(cv){
 const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.95)),jd=new Uint8Array(await jb.arrayBuffer());
@@ -187,7 +189,7 @@ o(5,()=>S('<</Length '+cs.length+'>>\nstream\n'+cs+'\nendstream\n'));
 const xr=len;S('xref\n0 6\n0000000000 65535 f \n');for(let i=1;i<=5;i++)S(String(off[i]).padStart(10,'0')+' 00000 n \n');
 S('trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF');
 return new Blob(parts,{type:'application/pdf'})}
-$('bpd').onclick=async()=>{try{const bl=await pdfBlob(cur.stmt?drawStmt(cur,1):draw(cur,1)),f=new File([bl],(cur.stmt?'statement-'+cur.name:'invoice-'+(cur.no||S.next))+'.pdf',{type:'application/pdf'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Invoice'});return}}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('PDF saved')}catch(e){toast('Could not make the PDF')}};
+$('bpd').onclick=async()=>{try{const bl=await pdfBlob(cur.stmt?drawStmt(cur,1):draw(cur,1)),f=new File([bl],(cur.stmt?'statement-'+cur.name:'invoice-'+(cur.no||S.next))+'.pdf',{type:'application/pdf'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Invoice',text:shareMsg(cur)||undefined});return}}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('PDF saved')}catch(e){toast('Could not make the PDF')}};
 $('bw').onclick=()=>{const n=(cur.phone||'').replace(/\D/g,'').replace(/^00/,''),a=document.createElement('a');a.href='https://wa.me/'+n+'?text='+encodeURIComponent(cur.stmt?stText(cur):waText(cur));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
 $('bsv').onclick=()=>{if(!cur.items.length)return toast('Add at least one item');if(!cur.saved){cur.no=S.next++;cur.saved=true;S.bills.push(cur);S.orders=S.orders.filter(o=>o.oid!==cur.oid)}else if(cur.edit){const i=S.bills.findIndex(x=>x.no===cur.no);if(i>=0)S.bills[i]=cur;cur.edit=false}save();refInv();$('bsv').textContent='Saved ✓ (update)';toast('Saved as invoice #'+cur.no)};
 $('bnw').onclick=()=>{d=newDraft();loadForm();$('ov').hidden=true;tab(0)};
@@ -230,8 +232,8 @@ $('pv').onclick=()=>openInv(d,'new');
 $('nb').onclick=()=>{d=newDraft();loadForm();toast('New bill started')};
 /* ---------- history / customers / menu ---------- */
 const ob=no=>openInv(S.bills.find(b=>b.no===no),'hist');
-const brow=b=>{const t=calc(b);return `<div class="row" onclick="ob(${b.no})"><div class="no">#${b.no}</div><div class="gr"><b>${E(b.name||'Walk-in')}</b><small>${dmy(b.date)}</small></div><div class="rt"><b>${fmt(t.total)}</b><small class="${t.bal>0?'due':'ok'}">${t.bal>0?'Due '+fmt(t.bal):'Paid'}</small></div></div>`};
-function renderHist(){renderSum();const q=$('hs').value.trim().toLowerCase(),l=[...S.bills].reverse().filter(b=>($('sp').value!=='c'||inC(b))&&(!q||b.name.toLowerCase().includes(q)||String(b.no)===q));$('hl').innerHTML=l.map(brow).join('')||'<p style="color:var(--mu)">No bills found.</p>'}
+const brow=b=>{const t=calc(b);return `<div class="row" onclick="ob(${b.no})"><div class="no">#${b.no}</div><div class="gr"><b>${E(b.name||'Walk-in')}</b><small>${dmy(b.date)}</small></div><div class="rt"><b>${fmt(t.total)}</b><small class="${t.bal>0?'due':'ok'}">${t.bal>0?'Due '+fmt(t.bal):t.bal<0?'Paid · extra '+fmt(-t.bal):'Paid'}</small></div></div>`};
+function renderHist(){renderSum();const q=$('hs').value.trim().toLowerCase(),l=[...S.bills].reverse().filter(b=>($('sp').value!=='c'||inC(b))&&(!onlyX||calc(b).bal<0)&&(!q||b.name.toLowerCase().includes(q)||String(b.no)===q));$('hl').innerHTML=l.map(brow).join('')||'<p style="color:var(--mu)">No bills found.</p>'}
 $('hs').oninput=renderHist;
 const dg=v=>String(v).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/\D/g,'');
 /* thousands separators while typing */
@@ -278,9 +280,11 @@ function renderBk(){const b=$('bkb'),n=S.bills.length+S.orders.length,days=S.las
 async function bkNow(){const t=bkText();try{await navigator.clipboard.writeText(t)}catch(e){}const u='https://wa.me/?text='+encodeURIComponent(t);if(u.length<7000){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}else toast('Backup copied. Open WhatsApp and paste it in a chat to yourself');renderBk()}
 /* ---------- reminder and sales summary ---------- */
 function rmd(i){const c=CL[i],ph=(c.bills.find(b=>b.phone)||{}).phone||'',u=c.bills.filter(b=>calc(b).bal>0).sort((a,b)=>a.date.localeCompare(b.date));const t='Hello '+c.name+', this is Bombay Zaika.\nA friendly reminder: your balance is '+fmt(c.bal)+' Toman.\n\n'+u.map(b=>dmy(b.date)+' (Inv #'+b.no+'): '+fmt(calc(b).bal)).join('\n')+'\n\nCard No.: 6037 6976 5351 8313\nSheba No.: IR65 0190 0000 0033 9554 2250 08\nCard Holder: علی باقر اسد انیا\nThank you!';const a=document.createElement('a');a.href='https://wa.me/'+ph.replace(/\D/g,'').replace(/^00/,'')+'?text='+encodeURIComponent(t);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
-const inC=b=>{const f=$('sf').value,e=$('st').value;return(!f||b.date>=f)&&(!e||b.date<=e)};
-function renderSum(){const p=$('sp').value,t=today(),m=t.slice(0,7);$('sdr').hidden=p!=='c';const l=S.bills.filter(b=>p==='a'||(p==='c'?inC(b):p==='d'?b.date===t:b.date.slice(0,7)===m));let sl=0,r=0,o=0,dl=0;l.forEach(b=>{const k=calc(b);sl+=k.total;r+=b.rec;o+=k.bal;dl+=b.del||0});const row=(a,v,c)=>`<div class="tr ${c||''}"><span>${a}</span><span>${v}</span></div>`;$('sm').innerHTML=row('Bills',l.length)+row('Sales',fmt(sl)+' Toman','t')+row('Received on these bills',fmt(r))+row('Still owed',fmt(o),o>0?'due':'')+row('Deliveries',l.filter(b=>b.dm).length)+row('Delivery charges (for drivers)',fmt(dl))}
-$('sp').onchange=()=>{if($('sp').value==='c'){if(!$('sf').value)$('sf').value=today().slice(0,8)+'01';if(!$('st').value)$('st').value=today()}renderHist()};
+let onlyX=false;const tgX=()=>{onlyX=!onlyX;renderHist()};
+const rng=()=>{let f=$('sf').value,e=$('st').value;if(f&&e&&f>e){const x=f;f=e;e=x}return[f,e]};
+const inC=b=>{const[f,e]=rng();return!!f&&!!e&&b.date>=f&&b.date<=e};
+function renderSum(){const p=$('sp').value,t=today(),m=t.slice(0,7);$('sdr').hidden=p!=='c';const l=S.bills.filter(b=>p==='a'||(p==='c'?inC(b):p==='d'?b.date===t:b.date.slice(0,7)===m));let sl=0,r=0,o=0,x=0,dl=0;l.forEach(b=>{const k=calc(b);sl+=k.total;r+=b.rec;if(k.bal>0)o+=k.bal;else x-=k.bal;dl+=b.del||0});if(!x)onlyX=false;const row=(a,v,c)=>`<div class="tr ${c||''}"><span>${a}</span><span>${v}</span></div>`;const[rf,re]=rng();$('sm').innerHTML=(p==='c'?(rf&&re?row('Period',dmy(rf)+' → '+dmy(re)):'<div class="tr"><span>Choose both the From and To dates</span></div>'):'')+row('Bills',l.length)+row('Sales',fmt(sl)+' Toman','t')+row('Received on these bills',fmt(r))+row('Still owed',fmt(o),o>0?'due':'')+(x?`<div class="tr" onclick="tgX()" style="cursor:pointer;color:var(--gold)"><span>Extra received – tap to ${onlyX?'show all bills':'list these bills'}</span><span>${fmt(x)}</span></div>`:'')+row('Deliveries',l.filter(b=>b.dm).length)+row('Delivery charges (for drivers)',fmt(dl))}
+$('sp').onchange=()=>{onlyX=false;if($('sp').value==='c'){if(!$('sf').value)$('sf').value=today().slice(0,8)+'01';if(!$('st').value)$('st').value=today()}renderHist()};
 $('sf').onchange=$('st').onchange=$('sf').oninput=$('st').oninput=renderHist;
 /* ---------- customer payment ---------- */
 function cpay(i){const a=num($('cpa').value);if(!a)return toast('Enter an amount');let left=a;CL[i].bills.filter(b=>calc(b).bal>0).sort((x,y)=>x.date.localeCompare(y.date)||x.no-y.no).forEach(b=>{const k=Math.min(left,calc(b).bal);b.rec+=k;left-=k});save();ci=-1;renderCust();toast(left>0?'Applied. '+fmt(left)+' was more than owed and was not used':'Payment applied')}
@@ -348,6 +352,7 @@ $('th').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dat
 const FB={apiKey:"AIzaSyDdXrvzlDFsEmlEJHrsPv3Bt-GzPpnrOlU",authDomain:"bz-32932.firebaseapp.com",projectId:"bz-32932",appId:"1:89943860981:web:b2d91f98feb17424ca07bc"};
 const DEV=Math.random().toString(36).slice(2);let skipSync=false;
 const syn=m=>{const e=$('syn');e.hidden=!m;e.textContent=m||''};
+const synOk=()=>syn('☁ Synced '+new Date().toTimeString().slice(0,5));
 /* one Firestore document per bill / order / menu item / driver payment, so phones merge instead of overwriting each other */
 const COLS={bills:'zdb_bills',orders:'zdb_orders',menu:'zdb_menu',dpay:'zdb_dpay'},KS=Object.keys(COLS);
 let fs=null,mref=null,SY={bills:{},orders:{},menu:{},dpay:{}},SYM='',SYN=0,ready=false,starting=false,pT=null,retryT=null,unsubs=[];
@@ -371,9 +376,13 @@ function fixDup(){if(vo)return 0;const g={};S.bills.forEach(b=>{if(b.no)(g[b.no]
 Object.values(g).forEach(a=>{if(a.length<2)return;a.sort((x,y)=>(x.ct||0)-(y.ct||0)||String(x.id).localeCompare(String(y.id)));a.slice(1).forEach(b=>{b.no=S.next++;n++})});
 if(n){sortB();toast(n+' invoice number clash fixed – check History')}return n}
 function fixNext(){S.next=Math.max(S.next||1,Math.max(0,...S.bills.map(b=>b.no||0))+1)}
-function rerender(){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))tab(cur_tab)}
-function afterApply(){sortB();fixNext();const f=fixDup();persist();if(f)save();rerender();syn('☁ Synced')}
-function cloudPush(){if(!ready||vo)return;clearTimeout(pT);syn('☁ Syncing…');pT=setTimeout(pushDiff,300)}
+let pendR=false;
+function rerender(){const a=document.activeElement;
+if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/^(date|checkbox|radio|button|submit|file|range|color)$/.test(a.type||'')&&!(a.closest&&a.closest('#t1'))){pendR=true;return}
+pendR=false;tab(cur_tab)}
+document.addEventListener('focusout',()=>{if(pendR)setTimeout(rerender,250)});
+function afterApply(){sortB();fixNext();const f=fixDup();persist();if(f)save();rerender();synOk()}
+function cloudPush(){if(!ready||vo)return;clearTimeout(pT);syn('☁ Syncing…');pT=setTimeout(pushDiff,150)}
 function failMsg(e){syn(e&&e.code==='empty'?'☁ Waiting for the owner’s data…':e&&e.code==='permission-denied'?'☁ This account is not allowed':'☁ Could not sync – will retry')}
 function pushDiff(){if(!ready||vo)return;ensureIds();const ops=[],fin=[];
 KS.forEach(k=>{const col=fs.collection(COLS[k]),seen={};
@@ -381,9 +390,9 @@ S[k].forEach(r=>{const id=did(k,r),h=sig(r);seen[id]=1;if(SY[k][id]!==h){r._m=Da
 Object.keys(SY[k]).forEach(id=>{if(!seen[id]){ops.push({t:'d',ref:col.doc(id)});fin.push(()=>{delete SY[k][id]})}})});
 const mm=metaSig(),md={};if(SYM!==mm){md.men=S.men;md.topics=S.topics}if(SYN!==S.next)md.next=S.next;
 if(Object.keys(md).length){ops.push({t:'m',ref:mref,d:md});fin.push(()=>{SYM=mm;SYN=md.next!==undefined?md.next:SYN})}
-if(!ops.length){syn('☁ Synced');return}
+if(!ops.length){synOk();return}
 const ch=[];for(let i=0;i<ops.length;i+=400)ch.push(ops.slice(i,i+400));
-Promise.all(ch.map(c=>{const b=fs.batch();c.forEach(o=>o.t==='s'?b.set(o.ref,o.d):o.t==='d'?b.delete(o.ref):b.set(o.ref,o.d,{merge:true}));return b.commit()})).then(()=>{fin.forEach(f=>f());persist();syn('☁ Synced')}).catch(failMsg)}
+Promise.all(ch.map(c=>{const b=fs.batch();c.forEach(o=>o.t==='s'?b.set(o.ref,o.d):o.t==='d'?b.delete(o.ref):b.set(o.ref,o.d,{merge:true}));return b.commit()})).then(()=>{fin.forEach(f=>f());persist();synOk()}).catch(failMsg)}
 function applyOne(k,type,id,data){const l=S[k].find(r=>did(k,r)===id);
 if(type==='removed'){if(l&&SY[k][id]!==undefined&&sig(l)===SY[k][id]){S[k]=S[k].filter(r=>r!==l);delete SY[k][id];return true}return false}
 let r;try{r=JSON.parse(data.j)}catch(e){return false}const h=sig(r);
@@ -431,7 +440,7 @@ function applyView(){document.body.classList.toggle('vo',vo);if(vo&&cur_tab===0)
 applyView();
 function initCloud(){
 if(typeof firebase==='undefined'||FB.apiKey.startsWith('PASTE'))return;
-try{firebase.initializeApp(FB);const db=firebase.firestore();db.settings({experimentalForceLongPolling:true});db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+try{firebase.initializeApp(FB);const db=firebase.firestore();db.settings({experimentalAutoDetectLongPolling:true});db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
 firebase.auth().onAuthStateChanged(u=>{if(u){const nv=VIEWERS.includes((u.email||'').toLowerCase());if(nv!==vo){vo=nv;try{localStorage.setItem('bzvo',nv?'1':'0')}catch(e){}applyView()}$('lgn').hidden=true;startSync()}else{teardown();if(!skipSync)$('lgn').hidden=false;syn('☁ Not signed in – tap here')}})}catch(e){syn('☁ Sync unavailable')}}
 $('syn').onclick=()=>{if(typeof firebase==='undefined'||FB.apiKey.startsWith('PASTE'))return;const u=firebase.auth().currentUser;if(!u){skipSync=false;$('lgn').hidden=false}else if(confirm('Sign out of sync on this phone?'))firebase.auth().signOut()};
 $('lgg').onclick=async()=>{$('lgm').textContent='';try{await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){$('lgm').textContent=e&&e.code==='auth/popup-closed-by-user'?'':'Google sign in failed. Check internet and allow pop-ups.'}};

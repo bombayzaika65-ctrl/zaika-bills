@@ -86,7 +86,8 @@ nav button.on{color:var(--ac);font-weight:700}
 <section id="t4" hidden><div id="ol"></div></section>
 <section id="t5" hidden><div class="card"><label style="margin-top:0">Deliveries on</label><input type="date" id="dday"><div id="dres" style="margin-top:8px"></div></div><div class="card" id="dtot"></div><div id="dli"></div><div class="card" id="dnc"><label>Add delivery man</label><div class="r"><input id="dn" placeholder="Name"><button class="gd s" id="da">Add</button></div></div></section>
 <div id="syn" style="text-align:center;color:var(--mu);font-size:13px;padding:8px 0 0" hidden></div>
-<div id="ver" style="text-align:center;color:var(--mu);font-size:12px;padding:6px 0 2px">Version 25 · tap to check for update</div>
+<div id="synr" hidden style="text-align:center;color:var(--ac);font-size:13px;font-weight:600;padding:2px 0 0">↻ Refresh now</div>
+<div id="ver" style="text-align:center;color:var(--mu);font-size:12px;padding:6px 0 2px">Version 26 · tap to check for update</div>
 </main>
 <div id="lgn" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);padding:calc(30px + env(safe-area-inset-top,0px)) 16px 30px;overflow:auto"><div class="card" style="max-width:380px;margin:0 auto"><h3>Sign in to sync</h3><small style="color:var(--mu)">Use the same email and password on every device.</small><label>Email</label><input id="lge" type="email" autocomplete="username" autocapitalize="none"><label>Password</label><input id="lgp" type="password" autocomplete="current-password"><button class="b" id="lgb" style="width:100%;margin-top:12px">Sign in</button><button class="gd" id="lgg" style="width:100%;margin-top:8px">Sign in with Google</button><button class="g" id="lgs" style="width:100%;margin-top:8px">Use without sync on this phone</button><div id="lgm" style="color:var(--ac);margin-top:8px"></div></div></div>
 <nav id="nv"><button class="on"><b>🧾</b>New bill</button><button><b>📜</b>History</button><button><b>👥</b>Customers</button><button><b>🍽</b>Menu</button><button><b>📦</b>Orders</button><button><b>🛵</b>Delivery</button></nav>
@@ -351,8 +352,13 @@ $('th').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dat
 /* ---------- cloud sync (Firebase) ---------- */
 const FB={apiKey:"AIzaSyDdXrvzlDFsEmlEJHrsPv3Bt-GzPpnrOlU",authDomain:"bz-32932.firebaseapp.com",projectId:"bz-32932",appId:"1:89943860981:web:b2d91f98feb17424ca07bc"};
 const DEV=Math.random().toString(36).slice(2);let skipSync=false;
-const syn=m=>{const e=$('syn');e.hidden=!m;e.textContent=m||''};
-const synOk=()=>syn('☁ Synced '+new Date().toTimeString().slice(0,5));
+const syn=m=>{const e=$('syn');e.hidden=!m;e.textContent=m||'';$('synr').hidden=!m||!ready};
+let stMode='conn',lastOk=0,pend=0,seenSrv=false,connT=null,hiddenAt=0,kT=0;const firstSrv={};
+try{lastOk=+localStorage.getItem('bzls')||0}catch(e){}
+const hm=t=>new Date(t).toTimeString().slice(0,5);
+function stat(){const p=pend?' · '+pend+' change'+(pend>1?'s':'')+' waiting':'';
+if(stMode==='ok')syn('☁ Synced '+hm(lastOk)+p);else if(stMode==='off')syn('☁ Offline – showing data from '+(lastOk?hm(lastOk):'earlier')+p);else syn('☁ Connecting…'+p)}
+const synOk=()=>{stMode='ok';lastOk=Date.now();try{localStorage.setItem('bzls',lastOk)}catch(e){}stat()};
 /* one Firestore document per bill / order / menu item / driver payment, so phones merge instead of overwriting each other */
 const COLS={bills:'zdb_bills',orders:'zdb_orders',menu:'zdb_menu',dpay:'zdb_dpay'},KS=Object.keys(COLS);
 let fs=null,mref=null,SY={bills:{},orders:{},menu:{},dpay:{}},SYM='',SYN=0,ready=false,starting=false,pT=null,retryT=null,unsubs=[];
@@ -382,7 +388,7 @@ if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/^(date|checkbox|radio|button|submi
 pendR=false;tab(cur_tab)}
 document.addEventListener('focusout',()=>{if(pendR)setTimeout(rerender,250)});
 function afterApply(){sortB();fixNext();const f=fixDup();persist();if(f)save();rerender();synOk()}
-function cloudPush(){if(!ready||vo)return;clearTimeout(pT);syn('☁ Syncing…');pT=setTimeout(pushDiff,150)}
+function cloudPush(){if(!ready||vo)return;clearTimeout(pT);pT=setTimeout(pushDiff,150);stat()}
 function failMsg(e){syn(e&&e.code==='empty'?'☁ Waiting for the owner’s data…':e&&e.code==='permission-denied'?'☁ This account is not allowed':'☁ Could not sync – will retry')}
 function pushDiff(){if(!ready||vo)return;ensureIds();const ops=[],fin=[];
 KS.forEach(k=>{const col=fs.collection(COLS[k]),seen={};
@@ -390,9 +396,9 @@ S[k].forEach(r=>{const id=did(k,r),h=sig(r);seen[id]=1;if(SY[k][id]!==h){r._m=Da
 Object.keys(SY[k]).forEach(id=>{if(!seen[id]){ops.push({t:'d',ref:col.doc(id)});fin.push(()=>{delete SY[k][id]})}})});
 const mm=metaSig(),md={};if(SYM!==mm){md.men=S.men;md.topics=S.topics}if(SYN!==S.next)md.next=S.next;
 if(Object.keys(md).length){ops.push({t:'m',ref:mref,d:md});fin.push(()=>{SYM=mm;SYN=md.next!==undefined?md.next:SYN})}
-if(!ops.length){synOk();return}
-const ch=[];for(let i=0;i<ops.length;i+=400)ch.push(ops.slice(i,i+400));
-Promise.all(ch.map(c=>{const b=fs.batch();c.forEach(o=>o.t==='s'?b.set(o.ref,o.d):o.t==='d'?b.delete(o.ref):b.set(o.ref,o.d,{merge:true}));return b.commit()})).then(()=>{fin.forEach(f=>f());persist();synOk()}).catch(failMsg)}
+if(!ops.length){stat();return}
+pend+=ops.length;stat();const ch=[];for(let i=0;i<ops.length;i+=400)ch.push(ops.slice(i,i+400));
+Promise.all(ch.map(c=>{const b=fs.batch();c.forEach(o=>o.t==='s'?b.set(o.ref,o.d):o.t==='d'?b.delete(o.ref):b.set(o.ref,o.d,{merge:true}));return b.commit()})).then(()=>{fin.forEach(f=>f());pend=Math.max(0,pend-ops.length);persist();synOk()}).catch(failMsg)}
 function applyOne(k,type,id,data){const l=S[k].find(r=>did(k,r)===id);
 if(type==='removed'){if(l&&SY[k][id]!==undefined&&sig(l)===SY[k][id]){S[k]=S[k].filter(r=>r!==l);delete SY[k][id];return true}return false}
 let r;try{r=JSON.parse(data.j)}catch(e){return false}const h=sig(r);
@@ -400,11 +406,21 @@ if(!l){if(SY[k][id]!==undefined)return false;S[k].push(r);SY[k][id]=h;return tru
 if(sig(l)!==SY[k][id])return false;
 if(SY[k][id]===h){l._m=r._m;return false}
 setRec(l,r);SY[k][id]=h;return true}
-function attach(){unsubs.forEach(u=>u());unsubs=[];
-KS.forEach(k=>unsubs.push(fs.collection(COLS[k]).onSnapshot(snap=>{if(snap.metadata.fromCache)return;let ch=false;
-snap.docChanges().forEach(c=>{if(c.doc.metadata.hasPendingWrites)return;if(applyOne(k,c.type,c.doc.id,c.doc.data()))ch=true});if(ch)afterApply()},failMsg)));
+function mirror(k,snap){const rem={};snap.docs.forEach(d=>{try{const r=JSON.parse(d.data().j);rem[did(k,r)]=r}catch(e){}});let ch=false;const out=[];
+S[k].forEach(l=>{const id=did(k,l),r=rem[id];if(!r){ch=true;return}if(sig(l)!==sig(r)){setRec(l,r);ch=true}else l._m=r._m;out.push(l);delete rem[id]});
+Object.keys(rem).forEach(id=>{out.push(rem[id]);ch=true});S[k]=out;SY[k]={};out.forEach(r=>{SY[k][did(k,r)]=sig(r)});return ch}
+function pruneGone(k,snap){const has={};snap.docs.forEach(d=>{has[d.id]=1});let ch=false;
+S[k]=S[k].filter(l=>{const id=did(k,l);if(!has[id]&&SY[k][id]!==undefined&&sig(l)===SY[k][id]){delete SY[k][id];ch=true;return false}return true});return ch}
+function attach(){unsubs.forEach(u=>u());unsubs=[];seenSrv=false;clearTimeout(connT);connT=setTimeout(()=>{if(!seenSrv){stMode='off';stat()}},12000);
+KS.forEach(k=>unsubs.push(fs.collection(COLS[k]).onSnapshot({includeMetadataChanges:true},snap=>{
+if(snap.metadata.fromCache){if(seenSrv){stMode='off';stat()}return}
+seenSrv=true;clearTimeout(connT);let ch=false;
+if(vo)ch=mirror(k,snap);
+else{if(!firstSrv[k]){firstSrv[k]=1;if(pruneGone(k,snap))ch=true}
+snap.docChanges().forEach(c=>{if(c.doc.metadata.hasPendingWrites)return;if(applyOne(k,c.type,c.doc.id,c.doc.data()))ch=true})}
+if(ch)afterApply();else synOk()},failMsg)));
 unsubs.push(mref.onSnapshot(snap=>{if(snap.metadata.fromCache||snap.metadata.hasPendingWrites||!snap.exists)return;const r=snap.data();let ch=false;
-if(metaSig()===SYM&&(r.men||r.topics)){const nm=r.men||S.men,nt=r.topics||S.topics;if(hsh(JSON.stringify([nm,nt]))!==SYM){S.men=nm;S.topics=nt;SYM=metaSig();ch=true}}
+if((vo||metaSig()===SYM)&&(r.men||r.topics)){const nm=r.men||S.men,nt=r.topics||S.topics;if(hsh(JSON.stringify([nm,nt]))!==SYM){S.men=nm;S.topics=nt;SYM=metaSig();ch=true}}
 if((r.next||0)>(S.next||0)){S.next=r.next;ch=true}
 if(ch){normT();afterApply()}},failMsg))}
 async function migrate(){let B=null,bu=0;
@@ -428,19 +444,25 @@ else{const was=SY[k][id]!==undefined;if(joining?(((l._m||0)>(rm.mig||0))||((l.ct
 Object.keys(rem).forEach(id=>{if(!loc[id]&&!(SY[k][id]!==undefined&&!joining)){out.push(rem[id]);SY[k][id]=sig(rem[id])}});S[k]=out});
 if(joining||metaSig()===SYM){if(rm.men)S.men=rm.men;if(rm.topics)S.topics=rm.topics;normT();SYM=metaSig()}
 S.next=Math.max(S.next||1,rm.next||1);SYN=rm.next||0;sortB();fixNext();fixDup()}
-function teardown(){unsubs.forEach(u=>u());unsubs=[];ready=false;starting=false;clearTimeout(retryT);clearTimeout(pT)}
+function teardown(){unsubs.forEach(u=>u());unsubs=[];Object.keys(firstSrv).forEach(x=>delete firstSrv[x]);seenSrv=false;ready=false;starting=false;clearTimeout(retryT);clearTimeout(pT)}
 async function startSync(){if(starting||ready)return;starting=true;
-try{fs=firebase.firestore();mref=fs.collection('zdb').doc('meta');syn('☁ Connecting…');
+try{fs=firebase.firestore();mref=fs.collection('zdb').doc('meta');stMode='conn';stat();
 const have=KS.some(k=>Object.keys(SY[k]).length);if(S._v2&&!have)S._v2=0;
 if(!S._v2){const ms=await mref.get({source:'server'});if(!ms.exists){if(vo)throw{code:'empty'};await migrate()}else await join(ms.data());S._v2=1;persist()}
 ready=true;attach();pushDiff();rerender()}
 catch(e){failMsg(e);ready=false;clearTimeout(retryT);retryT=setTimeout(startSync,15000)}
 starting=false}
+function kick(){if(Date.now()-kT<3000)return;kT=Date.now();
+if(!ready){if(typeof firebase!=='undefined'&&firebase.auth&&firebase.auth().currentUser){clearTimeout(retryT);starting=false;startSync()}return}
+stMode='conn';stat();try{fs.disableNetwork().then(()=>fs.enableNetwork()).catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(hiddenAt&&Date.now()-hiddenAt>15000)kick();hiddenAt=0}else hiddenAt=Date.now()});
+if(window.addEventListener)window.addEventListener('online',kick);
+$('synr').onclick=kick;
 function applyView(){document.body.classList.toggle('vo',vo);if(vo&&cur_tab===0)tab(1)}
 applyView();
 function initCloud(){
 if(typeof firebase==='undefined'||FB.apiKey.startsWith('PASTE'))return;
-try{firebase.initializeApp(FB);const db=firebase.firestore();db.settings({experimentalAutoDetectLongPolling:true});db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+try{firebase.initializeApp(FB);const db=firebase.firestore();db.settings({experimentalAutoDetectLongPolling:true});db.enablePersistence({synchronizeTabs:true}).catch(e=>{if(e&&e.code==='unimplemented')toast('Offline storage is not available on this phone – keep the internet on')});
 firebase.auth().onAuthStateChanged(u=>{if(u){const nv=VIEWERS.includes((u.email||'').toLowerCase());if(nv!==vo){vo=nv;try{localStorage.setItem('bzvo',nv?'1':'0')}catch(e){}applyView()}$('lgn').hidden=true;startSync()}else{teardown();if(!skipSync)$('lgn').hidden=false;syn('☁ Not signed in – tap here')}})}catch(e){syn('☁ Sync unavailable')}}
 $('syn').onclick=()=>{if(typeof firebase==='undefined'||FB.apiKey.startsWith('PASTE'))return;const u=firebase.auth().currentUser;if(!u){skipSync=false;$('lgn').hidden=false}else if(confirm('Sign out of sync on this phone?'))firebase.auth().signOut()};
 $('lgg').onclick=async()=>{$('lgm').textContent='';try{await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){$('lgm').textContent=e&&e.code==='auth/popup-closed-by-user'?'':'Google sign in failed. Check internet and allow pop-ups.'}};

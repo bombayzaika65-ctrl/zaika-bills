@@ -201,10 +201,10 @@ $('pfh').onchange=e=>{const t=calc(cur);if(e.target.checked&&t.bal>0){cur.rec+=t
 $('bd').onclick=()=>{if($('bd').textContent!==DELTXT){S.bills=S.bills.filter(x=>x!==cur);save();$('ov').hidden=true;tab(cur_tab);toast('Deleted')}else{$('bd').textContent='Tap again to delete';setTimeout(()=>$('bd').textContent=DELTXT,3000)}};
 /* ---------- new bill ---------- */
 function updTot(){let t=calc(d);if(d.pif){d.rec=t.total;$('rc').value=fv(d.rec);t=calc(d)}const r=(a,b,c)=>`<div class="tr ${c||''}"><span>${a}</span><span>${b}</span></div>`;$('tot').innerHTML=r('Invoice no.','#'+(d.no||S.next)+(d.edit?' (editing saved bill)':''))+r('Sub total',fmt(t.sub))+r('Discount','- '+fmt(t.dc))+r('Delivery',fmt(d.del))+r('Total',fmt(t.total)+' Toman','t')+r('Received',fmt(d.rec))+r('Balance due',fmt(t.bal),t.bal>0?'due':'')}
-function renderItems(){$('il').innerHTML=d.items.map((x,i)=>`<div class="ir"><div class="in">${E(x.n)}</div><input class="q" inputmode="numeric" value="${x.q}" oninput="ei(${i},'q',this.value)"><input class="p" inputmode="numeric" value="${fmt(x.p)}" oninput="ei(${i},'p',this.value)"><button class="x" onclick="ri(${i})">×</button></div>`).join('')||'<small style="color:var(--mu)">Tap a menu item or add a custom one.</small>';updTot()}
+function renderBillItems(){$('il').innerHTML=d.items.map((x,i)=>`<div class="ir"><div class="in">${E(x.n)}</div><input class="q" inputmode="numeric" value="${x.q}" oninput="ei(${i},'q',this.value)"><input class="p" inputmode="numeric" value="${fmt(x.p)}" oninput="ei(${i},'p',this.value)"><button class="x" onclick="ri(${i})">×</button></div>`).join('')||'<small style="color:var(--mu)">Tap a menu item or add a custom one.</small>';updTot()}
 function ei(i,k,v){d.items[i][k]=num(v);updTot()}
-function ri(i){d.items.splice(i,1);renderItems()}
-function addM(i){const m=S.menu[i],f=d.items.find(x=>x.n===m.n&&x.p===m.p);f?f.q++:d.items.push({n:m.n,q:1,p:m.p});renderItems()}
+function ri(i){d.items.splice(i,1);renderBillItems()}
+function addM(i){const m=S.menu[i],f=d.items.find(x=>x.n===m.n&&x.p===m.p);f?f.q++:d.items.push({n:m.n,q:1,p:m.p});renderBillItems()}
 function normT(){let t=Array.isArray(S.topics)?S.topics:['Starter','Biryani and pulao','Salan'],o=[];t.forEach(x=>{x=String(x||'').trim();if(x&&x!=='Extras'&&!o.some(y=>y.toLowerCase()===x.toLowerCase()))o.push(x)});o.push('Extras');S.topics=o}
 const tpOf=m=>S.topics.includes(m.t)?m.t:'Extras';
 let opT='';
@@ -213,7 +213,7 @@ const ts=S.topics.filter(t=>S.menu.some(m=>tpOf(m)===t));if(!ts.includes(opT))op
 $('mb').innerHTML='<div class="chips">'+ts.map(t=>`<button class="tpb${t===opT?' on':''}" onclick="tpOpen(${S.topics.indexOf(t)})">${E(t)}</button>`).join('')+'</div>'+(opT?'<div class="chips" style="margin-top:10px">'+S.menu.map((m,i)=>tpOf(m)===opT?`<button class="chip" onclick="addM(${i})">${E(m.n)}<small>${fmt(m.p)}</small></button>`:'').join('')+'</div>':'')}
 const tpOpen=i=>{opT=opT===S.topics[i]?'':S.topics[i];renderMb()};
 function renderNew(){renderBk();renderMb();
-$('dm').innerHTML='<option value="">Select…</option>'+[...S.men,...(d.dm&&!S.men.includes(d.dm)?[d.dm]:[])].map(n=>`<option>${E(n)}</option>`).join('');$('dm').value=d.dm||'';renderItems()}
+$('dm').innerHTML='<option value="">Select…</option>'+[...S.men,...(d.dm&&!S.men.includes(d.dm)?[d.dm]:[])].map(n=>`<option>${E(n)}</option>`).join('');$('dm').value=d.dm||'';renderBillItems()}
 function loadForm(){$('cn').value=d.name;$('cd').value=d.date;$('cp').value=d.phone;$('dt').value=d.dt;$('dv').value=fv(d.dv);$('dl').value=fv(d.del);$('rc').value=fv(d.rec);$('pf').checked=!!d.pif;$('ot').value=d.ot||'d';$('tm').value=d.tm||'';$('dbox').hidden=d.ot==='p';renderNew()}
 const names=()=>{const m={};[...S.bills,...S.orders].forEach(b=>{if(b.name&&b.name.trim())m[b.name.trim().toLowerCase()]=b.name.trim()});return Object.values(m)};
 function fillPh(f){const k=d.name.trim().toLowerCase();if(k&&(f||!d.phone)){const b=[...S.bills].reverse().find(b=>b.name.trim().toLowerCase()===k&&b.phone);if(b){d.phone=b.phone;$('cp').value=b.phone}}}
@@ -229,7 +229,7 @@ $('cd').oninput=e=>d.date=e.target.value||today();$('cp').oninput=e=>d.phone=e.t
 $('dt').onchange=e=>{d.dt=e.target.value;updTot()};
 [['dv','dv'],['dl','del'],['rc','rec']].forEach(([i,k])=>$(i).oninput=e=>{d[k]=num(e.target.value);if(k==='rec'){d.pif=false;$('pf').checked=false}updTot()});
 $('pf').onchange=e=>{d.pif=e.target.checked;d.rec=d.pif?calc(d).total:0;$('rc').value=d.rec||'';updTot()};
-$('ca').onclick=()=>{const n=$('cin').value.trim(),q=num($('ciq').value)||1,p=num($('cip').value);if(!n)return toast('Enter an item name');d.items.push({n,q,p});$('cin').value=$('ciq').value=$('cip').value='';renderItems()};
+$('ca').onclick=()=>{const n=$('cin').value.trim(),q=num($('ciq').value)||1,p=num($('cip').value);if(!n)return toast('Enter an item name');d.items.push({n,q,p});$('cin').value=$('ciq').value=$('cip').value='';renderBillItems()};
 $('pv').onclick=()=>openInv(d,'new');
 $('nb').onclick=()=>{d=newDraft();loadForm();toast('New bill started')};
 /* ---------- history / customers / menu ---------- */

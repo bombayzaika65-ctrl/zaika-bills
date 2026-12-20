@@ -81,13 +81,14 @@ nav button.on{color:var(--ac);font-weight:700}
 <div class="card"><h3>Backup</h3><div id="bkb" hidden style="border:1px solid var(--ac);border-radius:10px;padding:10px;margin-bottom:10px"></div><button class="gd" id="bf" style="width:100%;margin-bottom:8px">Save backup as file</button><button class="g" id="bc" style="width:100%">Copy all data as text</button>
 <textarea id="bk" rows="3" readonly style="margin-top:8px" placeholder="Backup text appears here"></textarea>
 <label>Restore from a backup file</label><input type="file" id="bfi" accept=".json,.txt,application/json,text/plain"><label>Or paste a backup to restore</label><textarea id="br" rows="3"></textarea>
-<button class="b" id="brs" style="margin-top:8px">Restore backup</button></div>
+<button class="b" id="brs" style="margin-top:8px">Restore backup</button>
+<h3 style="margin-top:18px">Cloud check</h3><small style="color:var(--mu)">Compares this phone with the cloud. Use it on the main editor phone, after tapping ↻ Refresh now.</small><button class="g" id="cc" style="width:100%;margin-top:8px">Check cloud</button><div id="ccr" style="margin-top:8px"></div></div>
 </section>
 <section id="t4" hidden><div id="ol"></div></section>
 <section id="t5" hidden><div class="card"><label style="margin-top:0">Deliveries on</label><input type="date" id="dday"><div id="dres" style="margin-top:8px"></div></div><div class="card" id="dtot"></div><div id="dli"></div><div class="card" id="dnc"><label>Add delivery man</label><div class="r"><input id="dn" placeholder="Name"><button class="gd s" id="da">Add</button></div></div></section>
 <div id="syn" style="text-align:center;color:var(--mu);font-size:13px;padding:8px 0 0" hidden></div>
 <div id="synr" hidden style="text-align:center;color:var(--ac);font-size:13px;font-weight:600;padding:2px 0 0">↻ Refresh now</div>
-<div id="ver" style="text-align:center;color:var(--mu);font-size:12px;padding:6px 0 2px">Version 26 · tap to check for update</div>
+<div id="ver" style="text-align:center;color:var(--mu);font-size:12px;padding:6px 0 2px">Version 28 · tap to check for update</div>
 </main>
 <div id="lgn" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);padding:calc(30px + env(safe-area-inset-top,0px)) 16px 30px;overflow:auto"><div class="card" style="max-width:380px;margin:0 auto"><h3>Sign in to sync</h3><small style="color:var(--mu)">Use the same email and password on every device.</small><label>Email</label><input id="lge" type="email" autocomplete="username" autocapitalize="none"><label>Password</label><input id="lgp" type="password" autocomplete="current-password"><button class="b" id="lgb" style="width:100%;margin-top:12px">Sign in</button><button class="gd" id="lgg" style="width:100%;margin-top:8px">Sign in with Google</button><button class="g" id="lgs" style="width:100%;margin-top:8px">Use without sync on this phone</button><div id="lgm" style="color:var(--ac);margin-top:8px"></div></div></div>
 <nav id="nv"><button class="on"><b>🧾</b>New bill</button><button><b>📜</b>History</button><button><b>👥</b>Customers</button><button><b>🍽</b>Menu</button><button><b>📦</b>Orders</button><button><b>🛵</b>Delivery</button></nav>
@@ -115,7 +116,7 @@ const LGI=new Image();LGI.src=LG;$('lg').src=LG;
 function load(){try{const j=JSON.parse(localStorage.getItem('bz'));if(j&&j.bills&&j.menu)return j}catch(e){}return{bills:[],menu:[{n:'Malai Seekh Biryani',p:330000}],next:1}}
 let S=load();S.orders=S.orders||[];S.men=S.men||['Snap','Ghazi','Mahdi','Naqvi'];S.dpay=S.dpay||[];normT();
 let vo=false;try{vo=localStorage.getItem('bzvo')==='1'}catch(e){}
-const VIEWERS=['qom.str@gmail.com'];
+const VIEWERS=['qom.str@gmail.com','alibaqirunia@gmail.com'];
 const save=()=>{if(vo){toast('View only – nothing was changed');try{const t=localStorage.getItem('bz');if(t){S=JSON.parse(t);normT()}}catch(e){}setTimeout(()=>tab(cur_tab),0);return}ensureIds();S._u=Date.now();try{localStorage.setItem('bz',JSON.stringify(S))}catch(e){toast('Could not save on this phone')}cloudPush()};
 function toast(m){const t=$('ts');t.textContent=m;t.hidden=false;clearTimeout(t.h);t.h=setTimeout(()=>t.hidden=true,2600)}
 function calc(b){const sub=b.items.reduce((s,i)=>s+i.q*i.p,0),dc=b.dt==='p'?Math.round(sub*Math.min(b.dv,100)/100):Math.min(b.dv,sub),total=sub-dc+b.del;return{sub,dc,total,bal:total-b.rec}}
@@ -351,7 +352,8 @@ $('th').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dat
 
 /* ---------- cloud sync (Firebase) ---------- */
 const FB={apiKey:"AIzaSyDdXrvzlDFsEmlEJHrsPv3Bt-GzPpnrOlU",authDomain:"bz-32932.firebaseapp.com",projectId:"bz-32932",appId:"1:89943860981:web:b2d91f98feb17424ca07bc"};
-const DEV=Math.random().toString(36).slice(2);let skipSync=false;
+let DEV='';try{DEV=localStorage.getItem('bzdev')||'';if(!DEV){DEV=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);localStorage.setItem('bzdev',DEV)}}catch(e){DEV=Math.random().toString(36).slice(2)}
+let skipSync=false;
 const syn=m=>{const e=$('syn');e.hidden=!m;e.textContent=m||'';$('synr').hidden=!m||!ready};
 let stMode='conn',lastOk=0,pend=0,seenSrv=false,connT=null,hiddenAt=0,kT=0;const firstSrv={};
 try{lastOk=+localStorage.getItem('bzls')||0}catch(e){}
@@ -410,6 +412,8 @@ function mirror(k,snap){const rem={};snap.docs.forEach(d=>{try{const r=JSON.pars
 S[k].forEach(l=>{const id=did(k,l),r=rem[id];if(!r){ch=true;return}if(sig(l)!==sig(r)){setRec(l,r);ch=true}else l._m=r._m;out.push(l);delete rem[id]});
 Object.keys(rem).forEach(id=>{out.push(rem[id]);ch=true});S[k]=out;SY[k]={};out.forEach(r=>{SY[k][did(k,r)]=sig(r)});return ch}
 function pruneGone(k,snap){const has={};snap.docs.forEach(d=>{has[d.id]=1});let ch=false;
+const mine={};S[k].forEach(r=>{mine[did(k,r)]=1});const lo=snap.docs.filter(d=>{try{return!mine[d.id]&&d.data().by===DEV&&Date.now()-(d.data().m||0)>600000}catch(e){return false}});
+if(lo.length){try{const b=fs.batch();lo.forEach(d=>b.delete(fs.collection(COLS[k]).doc(d.id)));b.commit().catch(()=>{})}catch(e){}}
 S[k]=S[k].filter(l=>{const id=did(k,l);if(!has[id]&&SY[k][id]!==undefined&&sig(l)===SY[k][id]){delete SY[k][id];ch=true;return false}return true});return ch}
 function attach(){unsubs.forEach(u=>u());unsubs=[];seenSrv=false;clearTimeout(connT);connT=setTimeout(()=>{if(!seenSrv){stMode='off';stat()}},12000);
 KS.forEach(k=>unsubs.push(fs.collection(COLS[k]).onSnapshot({includeMetadataChanges:true},snap=>{
@@ -452,6 +456,31 @@ if(!S._v2){const ms=await mref.get({source:'server'});if(!ms.exists){if(vo)throw
 ready=true;attach();pushDiff();rerender()}
 catch(e){failMsg(e);ready=false;clearTimeout(retryT);retryT=setTimeout(startSync,15000)}
 starting=false}
+
+/* ---------- cloud check (editor phone only) ---------- */
+const CNAME={bills:'Bills',orders:'Orders',menu:'Menu items',dpay:'Driver payments'};
+let CCX=null;
+function ccLabel(k,j){try{const r=JSON.parse(j);return k==='bills'?'#'+r.no+' '+(r.name||''):k==='orders'?(r.name||'Walk-in')+' · '+dmy(r.date):k==='menu'?r.n:(r.m||'')+' '+(r.amt||'')}catch(e){return'?'}}
+async function ccCheck(){if(vo||!ready||!fs){toast('Sign in on the editor phone first');return}
+$('ccr').innerHTML='Checking…';
+try{const res=[];let ex=0,ms=0;
+for(const k of KS){const sn=await fs.collection(COLS[k]).get({source:'server'});const cloud={};sn.forEach(d=>{cloud[d.id]=d.data()});const have={};S[k].forEach(r=>{have[did(k,r)]=r});
+const extra=Object.keys(cloud).filter(id=>!have[id]),old=extra.filter(id=>Date.now()-(cloud[id].m||0)>600000),miss=Object.keys(have).filter(id=>!cloud[id]);
+res.push({k,ph:S[k].length,cl:Object.keys(cloud).length,extra:old.map(id=>({id,j:cloud[id].j})),young:extra.length-old.length,miss:miss.length,missIds:miss});ex+=old.length;ms+=miss.length}
+CCX=res;
+let h=res.map(r=>`<div class="tr"><span>${CNAME[r.k]}: phone ${r.ph} · cloud ${r.cl}</span><span>${r.extra.length||r.miss?`${r.extra.length} extra · ${r.miss} missing`:'✓'}</span></div>`).join('');
+if(!ex&&!ms)h+='<p style="color:var(--gold);font-weight:600">Cloud already matches this phone ✓</p>';
+else{res.forEach(r=>{if(r.extra.length)h+=`<small style="color:var(--mu)">Only in the cloud – ${CNAME[r.k]}: ${r.extra.slice(0,8).map(x=>E(ccLabel(r.k,x.j))).join('; ')}${r.extra.length>8?' …':''}</small><br>`});
+h+=`<button class="b" style="width:100%;margin-top:8px" onclick="ccGo()">Make cloud match this phone</button><small style="color:var(--mu)">Deletes ${ex} item(s) from the cloud and sends ${ms} missing item(s). Items written in the last 10 minutes are left alone. Make a backup file first.</small>`}
+$('ccr').innerHTML=h}catch(e){$('ccr').innerHTML='Could not reach the cloud. Try again with a good connection.'}}
+async function ccGo(){if(!CCX||vo||!ready)return;const n=CCX.reduce((a,r)=>a+r.extra.length,0);
+if(!confirm('Delete '+n+' item(s) from the cloud so it matches this phone?\n\nThe view-only phones will stop showing them.'))return;
+try{const trash=JSON.parse(localStorage.getItem('bz_cloud_trash')||'[]');
+for(const r of CCX){for(let i=0;i<r.extra.length;i+=400){const b=fs.batch();r.extra.slice(i,i+400).forEach(x=>{b.delete(fs.collection(COLS[r.k]).doc(x.id));trash.push({c:r.k,id:x.id,j:x.j})});await b.commit()}
+r.missIds.forEach(id=>{delete SY[r.k][id]})}
+localStorage.setItem('bz_cloud_trash',JSON.stringify(trash.slice(-300)));
+persist();pushDiff();toast('Cloud now matches this phone');ccCheck()}catch(e){toast('Could not finish – check the internet and try again')}}
+$('cc').onclick=ccCheck;
 function kick(){if(Date.now()-kT<3000)return;kT=Date.now();
 if(!ready){if(typeof firebase!=='undefined'&&firebase.auth&&firebase.auth().currentUser){clearTimeout(retryT);starting=false;startSync()}return}
 stMode='conn';stat();try{fs.disableNetwork().then(()=>fs.enableNetwork()).catch(()=>{})}catch(e){}}

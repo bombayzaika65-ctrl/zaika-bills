@@ -88,7 +88,7 @@ nav button.on{color:var(--ac);font-weight:700}
 <section id="t5" hidden><div class="card"><label style="margin-top:0">Deliveries on</label><input type="date" id="dday"><div id="dres" style="margin-top:8px"></div></div><div class="card" id="dtot"></div><div id="dli"></div><div class="card" id="dnc"><label>Add delivery man</label><div class="r"><input id="dn" placeholder="Name"><button class="gd s" id="da">Add</button></div></div></section>
 <div id="syn" style="text-align:center;color:var(--mu);font-size:13px;padding:8px 0 0" hidden></div>
 <div id="synr" hidden style="text-align:center;color:var(--ac);font-size:13px;font-weight:600;padding:2px 0 0">↻ Refresh now</div>
-<div id="ver" style="text-align:center;color:var(--mu);font-size:12px;padding:6px 0 2px">Version 28 · tap to check for update</div>
+<div id="ver" style="text-align:center;color:var(--mu);font-size:12px;padding:6px 0 2px">Version 29 · tap to check for update</div>
 </main>
 <div id="lgn" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);padding:calc(30px + env(safe-area-inset-top,0px)) 16px 30px;overflow:auto"><div class="card" style="max-width:380px;margin:0 auto"><h3>Sign in to sync</h3><small style="color:var(--mu)">Use the same email and password on every device.</small><label>Email</label><input id="lge" type="email" autocomplete="username" autocapitalize="none"><label>Password</label><input id="lgp" type="password" autocomplete="current-password"><button class="b" id="lgb" style="width:100%;margin-top:12px">Sign in</button><button class="gd" id="lgg" style="width:100%;margin-top:8px">Sign in with Google</button><button class="g" id="lgs" style="width:100%;margin-top:8px">Use without sync on this phone</button><div id="lgm" style="color:var(--ac);margin-top:8px"></div></div></div>
 <nav id="nv"><button class="on"><b>🧾</b>New bill</button><button><b>📜</b>History</button><button><b>👥</b>Customers</button><button><b>🍽</b>Menu</button><button><b>📦</b>Orders</button><button><b>🛵</b>Delivery</button></nav>
@@ -363,6 +363,7 @@ if(stMode==='ok')syn('☁ Synced '+hm(lastOk)+p);else if(stMode==='off')syn('☁
 const synOk=()=>{stMode='ok';lastOk=Date.now();try{localStorage.setItem('bzls',lastOk)}catch(e){}stat()};
 /* one Firestore document per bill / order / menu item / driver payment, so phones merge instead of overwriting each other */
 const COLS={bills:'zdb_bills',orders:'zdb_orders',menu:'zdb_menu',dpay:'zdb_dpay'},KS=Object.keys(COLS);
+const QS={bills:{},orders:{},menu:{},dpay:{}};
 let fs=null,mref=null,SY={bills:{},orders:{},menu:{},dpay:{}},SYM='',SYN=0,ready=false,starting=false,pT=null,retryT=null,unsubs=[];
 try{const x=JSON.parse(localStorage.getItem('bzsy'));if(x&&x.SY){SY=x.SY;SYM=x.SYM||'';SYN=x.SYN||0}}catch(e){}
 KS.forEach(k=>{SY[k]=SY[k]||{}});
@@ -394,13 +395,13 @@ function cloudPush(){if(!ready||vo)return;clearTimeout(pT);pT=setTimeout(pushDif
 function failMsg(e){syn(e&&e.code==='empty'?'☁ Waiting for the owner’s data…':e&&e.code==='permission-denied'?'☁ This account is not allowed':'☁ Could not sync – will retry')}
 function pushDiff(){if(!ready||vo)return;ensureIds();const ops=[],fin=[];
 KS.forEach(k=>{const col=fs.collection(COLS[k]),seen={};
-S[k].forEach(r=>{const id=did(k,r),h=sig(r);seen[id]=1;if(SY[k][id]!==h){r._m=Date.now();ops.push({t:'s',ref:col.doc(id),d:{j:JSON.stringify(r),m:r._m,by:DEV}});fin.push(()=>{SY[k][id]=h})}});
-Object.keys(SY[k]).forEach(id=>{if(!seen[id]){ops.push({t:'d',ref:col.doc(id)});fin.push(()=>{delete SY[k][id]})}})});
+S[k].forEach(r=>{const id=did(k,r),h=sig(r);seen[id]=1;if(SY[k][id]!==h){r._m=Date.now();ops.push({t:'s',ref:col.doc(id),d:{j:JSON.stringify(r),m:r._m,by:DEV}});QS[k][id]=1;fin.push(()=>{SY[k][id]=h})}});
+const gone={};Object.keys(SY[k]).concat(Object.keys(QS[k])).forEach(id=>{if(!seen[id]&&!gone[id]){gone[id]=1;ops.push({t:'d',ref:col.doc(id)});fin.push(()=>{delete SY[k][id];delete QS[k][id]})}})});
 const mm=metaSig(),md={};if(SYM!==mm){md.men=S.men;md.topics=S.topics}if(SYN!==S.next)md.next=S.next;
 if(Object.keys(md).length){ops.push({t:'m',ref:mref,d:md});fin.push(()=>{SYM=mm;SYN=md.next!==undefined?md.next:SYN})}
 if(!ops.length){stat();return}
 pend+=ops.length;stat();const ch=[];for(let i=0;i<ops.length;i+=400)ch.push(ops.slice(i,i+400));
-Promise.all(ch.map(c=>{const b=fs.batch();c.forEach(o=>o.t==='s'?b.set(o.ref,o.d):o.t==='d'?b.delete(o.ref):b.set(o.ref,o.d,{merge:true}));return b.commit()})).then(()=>{fin.forEach(f=>f());pend=Math.max(0,pend-ops.length);persist();synOk()}).catch(failMsg)}
+Promise.all(ch.map(c=>{const b=fs.batch();c.forEach(o=>o.t==='s'?b.set(o.ref,o.d):o.t==='d'?b.delete(o.ref):b.set(o.ref,o.d,{merge:true}));return b.commit()})).then(()=>{fin.forEach(f=>f());KS.forEach(k=>{Object.keys(QS[k]).forEach(id=>{if(SY[k][id]!==undefined)delete QS[k][id]})});pend=Math.max(0,pend-ops.length);persist();synOk()}).catch(failMsg)}
 function applyOne(k,type,id,data){const l=S[k].find(r=>did(k,r)===id);
 if(type==='removed'){if(l&&SY[k][id]!==undefined&&sig(l)===SY[k][id]){S[k]=S[k].filter(r=>r!==l);delete SY[k][id];return true}return false}
 let r;try{r=JSON.parse(data.j)}catch(e){return false}const h=sig(r);

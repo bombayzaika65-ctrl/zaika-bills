@@ -71,7 +71,7 @@ nav button.on{color:var(--ac);font-weight:700}
 <div class="card" id="tot"></div>
 <button class="g" id="so" style="width:100%;margin-bottom:8px">Save as order (deliver later)</button><button class="b" id="pv">Preview invoice</button><button class="g" id="nb" style="width:100%;margin-top:8px">Clear / start a new bill</button>
 </section>
-<section id="t1" hidden><div class="card"><select id="sp" style="margin-bottom:8px"><option value="d">Sales: Today</option><option value="m" selected>Sales: This month</option><option value="a">Sales: All time</option><option value="c">Sales: Choose dates</option></select><div class="r" id="sdr" hidden style="margin-bottom:8px"><div><label style="margin-top:0">From</label><input type="date" id="sf"></div><div><label style="margin-top:0">To</label><input type="date" id="st"></div></div><div id="sm"></div></div><input id="hs" placeholder="Search customer or invoice no." style="margin-bottom:10px"><div id="hl"></div></section>
+<section id="t1" hidden><div class="card"><select id="sp" style="margin-bottom:8px"><option value="d">Sales: Today</option><option value="m" selected>Sales: This month</option><option value="a">Sales: All time</option><option value="c">Sales: Choose dates</option></select><div class="r" id="sdr" hidden style="margin-bottom:8px"><div><label style="margin-top:0">From</label><input type="date" id="sf"></div><div><label style="margin-top:0">To</label><input type="date" id="st"></div></div><div id="sm"></div><button class="g" id="isb" style="width:100%;margin-top:8px">📊 Items sold</button><div id="isc" hidden style="margin-top:10px"><div class="r"><input id="isq" placeholder="Count items containing…"><button class="g s" id="ist">Showing pieces</button></div><div id="isr" style="margin-top:6px"></div><div class="r" style="margin-top:8px"><button class="g" id="ism">Last 6 months</button><button class="gd" id="iss">Share summary</button></div><div id="isn" hidden style="margin-top:8px"></div></div></div><input id="hs" placeholder="Search customer or invoice no." style="margin-bottom:10px"><div id="hl"></div></section>
 <section id="t2" hidden><div class="card" id="ct"></div><input id="cs" placeholder="Search customer or phone" style="margin-bottom:10px"><div id="cl2"></div></section>
 <section id="t3" hidden>
 <div class="card"><h3>Menu items</h3><div id="ml"></div>
@@ -88,7 +88,7 @@ nav button.on{color:var(--ac);font-weight:700}
 <section id="t5" hidden><div class="card"><label style="margin-top:0">Deliveries on</label><input type="date" id="dday"><div id="dres" style="margin-top:8px"></div></div><div class="card" id="dtot"></div><div id="dli"></div><div class="card" id="dnc"><label>Add delivery man</label><div class="r"><input id="dn" placeholder="Name"><button class="gd s" id="da">Add</button></div></div></section>
 <div id="syn" style="text-align:center;color:var(--mu);font-size:13px;padding:8px 0 0" hidden></div>
 <div id="synr" hidden style="text-align:center;color:var(--ac);font-size:13px;font-weight:600;padding:2px 0 0">↻ Refresh now</div>
-<div id="ver" style="text-align:center;color:var(--mu);font-size:12px;padding:6px 0 2px">Version 29 · tap to check for update</div>
+<div id="ver" style="text-align:center;color:var(--mu);font-size:12px;padding:6px 0 2px">Version 30 · tap to check for update</div>
 </main>
 <div id="lgn" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);padding:calc(30px + env(safe-area-inset-top,0px)) 16px 30px;overflow:auto"><div class="card" style="max-width:380px;margin:0 auto"><h3>Sign in to sync</h3><small style="color:var(--mu)">Use the same email and password on every device.</small><label>Email</label><input id="lge" type="email" autocomplete="username" autocapitalize="none"><label>Password</label><input id="lgp" type="password" autocomplete="current-password"><button class="b" id="lgb" style="width:100%;margin-top:12px">Sign in</button><button class="gd" id="lgg" style="width:100%;margin-top:8px">Sign in with Google</button><button class="g" id="lgs" style="width:100%;margin-top:8px">Use without sync on this phone</button><div id="lgm" style="color:var(--ac);margin-top:8px"></div></div></div>
 <nav id="nv"><button class="on"><b>🧾</b>New bill</button><button><b>📜</b>History</button><button><b>👥</b>Customers</button><button><b>🍽</b>Menu</button><button><b>📦</b>Orders</button><button><b>🛵</b>Delivery</button></nav>
@@ -235,7 +235,7 @@ $('nb').onclick=()=>{d=newDraft();loadForm();toast('New bill started')};
 /* ---------- history / customers / menu ---------- */
 const ob=no=>openInv(S.bills.find(b=>b.no===no),'hist');
 const brow=b=>{const t=calc(b);return `<div class="row" onclick="ob(${b.no})"><div class="no">#${b.no}</div><div class="gr"><b>${E(b.name||'Walk-in')}</b><small>${dmy(b.date)}</small></div><div class="rt"><b>${fmt(t.total)}</b><small class="${t.bal>0?'due':'ok'}">${t.bal>0?'Due '+fmt(t.bal):t.bal<0?'Paid · extra '+fmt(-t.bal):'Paid'}</small></div></div>`};
-function renderHist(){renderSum();const q=$('hs').value.trim().toLowerCase(),l=[...S.bills].reverse().filter(b=>($('sp').value!=='c'||inC(b))&&(!onlyX||calc(b).bal<0)&&(!q||b.name.toLowerCase().includes(q)||String(b.no)===q));$('hl').innerHTML=l.map(brow).join('')||'<p style="color:var(--mu)">No bills found.</p>'}
+function renderHist(){renderSum();const q=$('hs').value.trim().toLowerCase(),l=[...S.bills].reverse().filter(b=>($('sp').value!=='c'||inC(b))&&(!onlyX||calc(b).bal<0)&&(!q||b.name.toLowerCase().includes(q)||String(b.no)===q));$('hl').innerHTML=l.map(brow).join('')||'<p style="color:var(--mu)">No bills found.</p>';renderItems();renderMon()}
 $('hs').oninput=renderHist;
 const dg=v=>String(v).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/\D/g,'');
 /* thousands separators while typing */
@@ -286,6 +286,40 @@ let onlyX=false;const tgX=()=>{onlyX=!onlyX;renderHist()};
 const rng=()=>{let f=$('sf').value,e=$('st').value;if(f&&e&&f>e){const x=f;f=e;e=x}return[f,e]};
 const inC=b=>{const[f,e]=rng();return!!f&&!!e&&b.date>=f&&b.date<=e};
 function renderSum(){const p=$('sp').value,t=today(),m=t.slice(0,7);$('sdr').hidden=p!=='c';const l=S.bills.filter(b=>p==='a'||(p==='c'?inC(b):p==='d'?b.date===t:b.date.slice(0,7)===m));let sl=0,r=0,o=0,x=0,dl=0;l.forEach(b=>{const k=calc(b);sl+=k.total;r+=b.rec;if(k.bal>0)o+=k.bal;else x-=k.bal;dl+=b.del||0});if(!x)onlyX=false;const row=(a,v,c)=>`<div class="tr ${c||''}"><span>${a}</span><span>${v}</span></div>`;const[rf,re]=rng();$('sm').innerHTML=(p==='c'?(rf&&re?row('Period',dmy(rf)+' → '+dmy(re)):'<div class="tr"><span>Choose both the From and To dates</span></div>'):'')+row('Bills',l.length)+row('Sales',fmt(sl)+' Toman','t')+row('Received on these bills',fmt(r))+row('Still owed',fmt(o),o>0?'due':'')+(x?`<div class="tr" onclick="tgX()" style="cursor:pointer;color:var(--gold)"><span>Extra received – tap to ${onlyX?'show all bills':'list these bills'}</span><span>${fmt(x)}</span></div>`:'')+row('Deliveries',l.filter(b=>b.dm).length)+row('Delivery charges (for drivers)',fmt(dl))}
+/* ---------- items sold ---------- */
+let isAmt=false,isOpen={},isMon=false;
+const canon=n=>String(n||'').toLowerCase().replace(/\bchkn\b/g,'chicken').replace(/tandori/g,'tandoori').replace(/pualo|pulav|pulaw/g,'pulao').replace(/biryanj|briyani|biriyani/g,'biryani').replace(/\s+/g,' ').trim();
+function pbills(){const p=$('sp').value,t=today(),m=t.slice(0,7);return S.bills.filter(b=>p==='a'||(p==='c'?inC(b):p==='d'?b.date===t:b.date.slice(0,7)===m))}
+function perLabel(){const p=$('sp').value;if(p==='d')return'Today';if(p==='m')return'This month';if(p==='a')return'All time';const[f,e]=rng();return f&&e?dmy(f)+' → '+dmy(e):'Choose both dates'}
+const iv=(q,a)=>isAmt?fmt(a):fmt(q);
+function agg(bl){const mt={},mn={};S.menu.forEach(m=>{const k=canon(m.n);mt[k]=tpOf(m);mn[k]=m.n});
+const bt=S.topics.find(t=>/biryani|pulao/i.test(t))||'Extras',its={};
+bl.forEach(b=>(b.items||[]).forEach(i=>{if(!(i.p>0)||!(i.q>0))return;const k=canon(i.n);let it=its[k];if(!it){it=its[k]={key:k,disp:mn[k]||String(i.n||'').trim(),topic:mt[k]||(/biryani|pulao/.test(k)?bt:'Extras'),q:0,a:0}}it.q+=i.q;it.a+=i.q*i.p}));
+const tops={};S.topics.forEach(t=>{tops[t]={t,q:0,a:0,items:[]}});
+Object.values(its).forEach(it=>{const T=tops[it.topic]||tops.Extras;T.q+=it.q;T.a+=it.a;T.items.push(it)});
+const list=S.topics.map(t=>tops[t]).filter(T=>T.items.length);list.forEach(T=>T.items.sort((a,b)=>b.q-a.q||b.a-a.a));
+return{all:Object.values(its),tops:list,q:list.reduce((s,T)=>s+T.q,0),a:list.reduce((s,T)=>s+T.a,0)}}
+function renderItems(){if($('isc').hidden)return;const q=canon($('isq').value),A=agg(pbills());
+let h=`<div class="tr"><small style="color:var(--mu)">${E(perLabel())}</small><small style="color:var(--mu)">${isAmt?'Toman, before discount':'pieces'}</small></div>`;
+if(q){const rows=A.all.filter(it=>it.key.includes(q)).sort((a,b)=>b.q-a.q),tq=rows.reduce((s,x)=>s+x.q,0),ta=rows.reduce((s,x)=>s+x.a,0);
+h+=`<div class="tr t"><span>“${E($('isq').value.trim())}”</span><span>${iv(tq,ta)}</span></div>`+(rows.length?rows.map(it=>`<div class="tr"><span>${E(it.disp)}</span><span>${iv(it.q,it.a)}</span></div>`).join(''):'<small style="color:var(--mu)">Nothing found in this period.</small>')}
+else if(!A.tops.length)h+='<small style="color:var(--mu)">Nothing sold in this period.</small>';
+else h+=`<div class="tr t"><span>Total</span><span>${iv(A.q,A.a)}</span></div>`+A.tops.map(T=>{const i=S.topics.indexOf(T.t),o=isOpen[T.t];return`<div class="tr" style="cursor:pointer;font-weight:700" onclick="isTog(${i})"><span>${o?'▾':'▸'} ${E(T.t)}</span><span>${iv(T.q,T.a)}</span></div>`+(o?T.items.map(it=>`<div class="tr" style="padding-left:18px;color:var(--mu)"><span>${E(it.disp)}</span><span>${iv(it.q,it.a)}</span></div>`).join(''):'')}).join('');
+$('isr').innerHTML=h}
+function isTog(i){const t=S.topics[i];isOpen[t]=!isOpen[t];renderItems()}
+function renderMon(){const n=$('isn');n.hidden=!isMon;if(!isMon)return;const now=new Date();let h='';
+for(let k=0;k<6;k++){const d=new Date(now.getFullYear(),now.getMonth()-k,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),A=agg(S.bills.filter(b=>b.date.slice(0,7)===key));
+h+=`<div class="tr" style="font-weight:700"><span>${d.toLocaleString('en',{month:'long',year:'numeric'})}</span><span>${A.tops.length?iv(A.q,A.a):'–'}</span></div>`+(A.tops.length?`<small style="color:var(--mu);display:block;margin:-2px 0 6px">${A.tops.map(T=>E(T.t)+' '+iv(T.q,T.a)).join(' · ')}</small>`:'')}
+n.innerHTML=h}
+function summText(){const A=agg(pbills()),q=canon($('isq').value);let t='Bombay Zaika – items sold\n'+perLabel()+'\n';
+if(q){const rows=A.all.filter(it=>it.key.includes(q)).sort((a,b)=>b.q-a.q);t+='\n"'+$('isq').value.trim()+'": '+iv(rows.reduce((s,x)=>s+x.q,0),rows.reduce((s,x)=>s+x.a,0))+'\n'+rows.map(it=>'• '+it.disp+' – '+iv(it.q,it.a)).join('\n')+'\n'}
+else A.tops.forEach(T=>{t+='\n'+T.t+': '+iv(T.q,T.a)+'\n'+T.items.map(it=>'• '+it.disp+' – '+iv(it.q,it.a)).join('\n')+'\n'});
+return t+(q?'':'\nTotal: '+iv(A.q,A.a))+(isAmt?' Toman':' pieces')}
+$('isb').onclick=()=>{const c=$('isc');c.hidden=!c.hidden;$('isb').textContent=c.hidden?'📊 Items sold':'📊 Hide items sold';renderItems();renderMon()};
+$('ist').onclick=()=>{isAmt=!isAmt;$('ist').textContent=isAmt?'Showing Toman':'Showing pieces';renderItems();renderMon()};
+$('isq').oninput=renderItems;
+$('ism').onclick=()=>{isMon=!isMon;$('ism').textContent=isMon?'Hide last 6 months':'Last 6 months';renderMon()};
+$('iss').onclick=()=>{const t=summText();if(navigator.share)navigator.share({text:t}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')};
 $('sp').onchange=()=>{onlyX=false;if($('sp').value==='c'){if(!$('sf').value)$('sf').value=today().slice(0,8)+'01';if(!$('st').value)$('st').value=today()}renderHist()};
 $('sf').onchange=$('st').onchange=$('sf').oninput=$('st').oninput=renderHist;
 /* ---------- customer payment ---------- */

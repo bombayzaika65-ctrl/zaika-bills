@@ -50,7 +50,7 @@ nav button.on{color:var(--ac);font-weight:700}
 #sr button{background:none;border:0;padding:8px 10px;font-size:14px;color:var(--mu)}#sr #bd{color:#c0392b}#sr button[hidden],#sr span[hidden]{display:none}
 #sg{position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--card);border:1px solid var(--bd);border-radius:10px;box-shadow:0 6px 16px rgba(0,0,0,.3);max-height:230px;overflow:auto}#sg div{padding:12px;border-bottom:1px solid var(--bd)}
 .dot b::after{content:'';display:inline-block;width:10px;height:10px;background:#e53935;border-radius:50%;margin-left:2px;vertical-align:top}
-.tag{font-size:11px;padding:2px 7px;border-radius:8px;margin-left:6px;vertical-align:middle;color:#fff}.tag.pk{background:#2e7d5b}.tag.tm{background:#8a6a1f;white-space:nowrap;display:inline-block;margin-top:2px}.tag.dl{background:#A11D21}
+.tag{font-size:11px;padding:2px 7px;border-radius:8px;margin-left:6px;vertical-align:middle;color:#fff}.tag.pk{background:#2e7d5b}.tag.tm{background:#8a6a1f;white-space:nowrap;display:inline-block;margin-top:2px}.tag.dl{background:#A11D21}.tag.od{background:#e65100;font-weight:700}
 #ts{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;z-index:20;font-size:14px}
 @media print{@page{size:A4;margin:0}body>*:not(#ov){display:none!important}#ov{position:static;padding:0}#ov>*:not(img){display:none!important}#ov img{border:0;margin:0;max-width:none;width:100%}}
 </style></head><body>
@@ -88,7 +88,7 @@ nav button.on{color:var(--ac);font-weight:700}
 <section id="t5" hidden><div class="card"><label style="margin-top:0">Deliveries on</label><input type="date" id="dday"><div id="dres" style="margin-top:8px"></div></div><div class="card" id="dtot"></div><div id="dli"></div><div class="card" id="dnc"><label>Add delivery man</label><div class="r"><input id="dn" placeholder="Name"><button class="gd s" id="da">Add</button></div></div></section>
 <div id="syn" style="text-align:center;color:var(--mu);font-size:13px;padding:8px 0 0" hidden></div>
 <div id="synr" hidden style="text-align:center;color:var(--ac);font-size:13px;font-weight:600;padding:2px 0 0">↻ Refresh now</div>
-<div id="ver" style="text-align:center;color:var(--mu);font-size:12px;padding:6px 0 2px">Version 32 · tap to check for update</div>
+<div id="ver" style="text-align:center;color:var(--mu);font-size:12px;padding:6px 0 2px">Version 33 · tap to check for update</div>
 </main>
 <div id="lgn" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);padding:calc(30px + env(safe-area-inset-top,0px)) 16px 30px;overflow:auto"><div class="card" style="max-width:380px;margin:0 auto"><h3>Sign in to sync</h3><small style="color:var(--mu)">Use the same email and password on every device.</small><label>Email</label><input id="lge" type="email" autocomplete="username" autocapitalize="none"><label>Password</label><input id="lgp" type="password" autocomplete="current-password"><button class="b" id="lgb" style="width:100%;margin-top:12px">Sign in</button><button class="gd" id="lgg" style="width:100%;margin-top:8px">Sign in with Google</button><button class="g" id="lgs" style="width:100%;margin-top:8px">Use without sync on this phone</button><div id="lgm" style="color:var(--ac);margin-top:8px"></div></div></div>
 <nav id="nv"><button class="on"><b>🧾</b>New bill</button><button><b>📜</b>History</button><button><b>👥</b>Customers</button><button><b>🍽</b>Menu</button><button><b>📦</b>Orders</button><button><b>🛵</b>Delivery</button></nav>
@@ -117,7 +117,7 @@ function load(){try{const j=JSON.parse(localStorage.getItem('bz'));if(j&&j.bills
 let S=load();S.orders=S.orders||[];S.men=S.men||['Snap','Ghazi','Mahdi','Naqvi'];S.dpay=S.dpay||[];normT();
 let vo=false;try{vo=localStorage.getItem('bzvo')==='1'}catch(e){}
 const VIEWERS=['qom.str@gmail.com','alibaqirunia@gmail.com'];
-const save=()=>{if(vo){toast('View only – nothing was changed');try{const t=localStorage.getItem('bz');if(t){S=JSON.parse(t);normT()}}catch(e){}setTimeout(()=>tab(cur_tab),0);return}ensureIds();S._u=Date.now();try{localStorage.setItem('bz',JSON.stringify(S))}catch(e){toast('Could not save on this phone')}cloudPush()};
+const save=()=>{if(vo){toast('View only – nothing was changed');try{const t=localStorage.getItem('bz');if(t){S=JSON.parse(t);normT()}}catch(e){}setTimeout(()=>tab(cur_tab),0);return}saveDraft();ensureIds();S._u=Date.now();try{localStorage.setItem('bz',JSON.stringify(S))}catch(e){toast('Could not save on this phone')}cloudPush()};
 function toast(m){const t=$('ts');t.textContent=m;t.hidden=false;clearTimeout(t.h);t.h=setTimeout(()=>t.hidden=true,2600)}
 function calc(b){const sub=b.items.reduce((s,i)=>s+i.q*i.p,0),dc=b.dt==='p'?Math.round(sub*Math.min(b.dv,100)/100):Math.min(b.dv,sub),total=sub-dc+b.del;return{sub,dc,total,bal:total-b.rec}}
 function w(n){const a='One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen'.split(' '),t='_ _ Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety'.split(' ');
@@ -214,7 +214,7 @@ $('mb').innerHTML='<div class="chips">'+ts.map(t=>`<button class="tpb${t===opT?'
 const tpOpen=i=>{opT=opT===S.topics[i]?'':S.topics[i];renderMb()};
 function renderNew(){renderBk();renderMb();
 $('dm').innerHTML='<option value="">Select…</option>'+[...S.men,...(d.dm&&!S.men.includes(d.dm)?[d.dm]:[])].map(n=>`<option>${E(n)}</option>`).join('');$('dm').value=d.dm||'';renderBillItems()}
-function loadForm(){$('cn').value=d.name;$('cd').value=d.date;$('cp').value=d.phone;$('dt').value=d.dt;$('dv').value=fv(d.dv);$('dl').value=fv(d.del);$('rc').value=fv(d.rec);$('pf').checked=!!d.pif;$('ot').value=d.ot||'d';$('tm').value=d.tm||'';$('dbox').hidden=d.ot==='p';renderNew()}
+function loadForm(){$('cn').value=d.name;$('cd').value=d.date;$('cp').value=d.phone;$('dt').value=d.dt;$('dv').value=fv(d.dv);$('dl').value=fv(d.del);$('rc').value=fv(d.rec);$('pf').checked=!!d.pif;$('ot').value=d.ot||'d';$('tm').value=d.tm||'';$('dbox').hidden=d.ot==='p';renderNew();saveDraft()}
 const names=()=>{const m={};[...S.bills,...S.orders].forEach(b=>{if(b.name&&b.name.trim())m[b.name.trim().toLowerCase()]=b.name.trim()});return Object.values(m)};
 function fillPh(f){const k=d.name.trim().toLowerCase();if(k&&(f||!d.phone)){const b=[...S.bills].reverse().find(b=>b.name.trim().toLowerCase()===k&&b.phone);if(b){d.phone=b.phone;$('cp').value=b.phone}}}
 let SG=[];
@@ -270,7 +270,7 @@ $('brs').onclick=()=>{if($('brs').textContent!=='Restore backup'){try{const j=JS
 $('so').onclick=()=>{if(d.saved)return toast('This is already a saved bill. Tap Clear / start a new bill first');if(!d.items.length)return toast('Add at least one item');if(!d.oid)d.oid=Date.now();const i=S.orders.findIndex(o=>o.oid===d.oid);i<0?S.orders.push(d):S.orders[i]=d;save();toast('Order saved - see Orders tab');d=newDraft();loadForm()};
 let od=-1;
 const tf=t=>{const[h,m]=t.split(':').map(Number);return (h%12||12)+':'+String(m).padStart(2,'0')+' '+(h<12?'AM':'PM')};
-function orow(o){return `<div class="row"><div class="gr" onclick="lo(${o.oid})"><b>${E(o.name||'Walk-in')} <span class="tag ${o.ot==='p'?'pk':'dl'}">${o.ot==='p'?'PICK-UP':'DELIVERY'}</span>${o.tm?` <span class="tag tm">🕔 ${tf(o.tm)}</span>`:''}</b><small>${o.ot==='p'?'Pick-up':'Deliver'} ${dmy(o.date)} · ${E(o.items.map(i=>i.q+'× '+i.n).join(', '))}</small></div><div class="rt"><b>${fmt(calc(o).total)}</b></div><button class="x" onclick="dro(${o.oid})">${od===o.oid?'Sure?':'×'}</button></div>`}
+function orow(o){return `<div class="row"><div class="gr" onclick="lo(${o.oid})"><b>${E(o.name||'Walk-in')} <span class="tag ${o.ot==='p'?'pk':'dl'}">${o.ot==='p'?'PICK-UP':'DELIVERY'}</span>${o.date<today()?' <span class="tag od">OVERDUE</span>':''}${o.tm?` <span class="tag tm">🕔 ${tf(o.tm)}</span>`:''}</b><small>${o.ot==='p'?'Pick-up':'Deliver'} ${dmy(o.date)} · ${E(o.items.map(i=>i.q+'× '+i.n).join(', '))}</small></div><div class="rt"><b>${fmt(calc(o).total)}</b></div><button class="x" onclick="dro(${o.oid})">${od===o.oid?'Sure?':'×'}</button></div>`}
 function renderOrders(){const l=[...S.orders].sort((a,b)=>a.date.localeCompare(b.date)||((a.tm?0:1)-(b.tm?0:1))||(a.tm||'').localeCompare(b.tm||'')),main=prepList(l)+l.map(orow).join('');$('ol').innerHTML=main||'<p style="color:var(--mu)">No orders waiting. On New bill, add the customer and items, then tap Save as order.</p>'}
 function lo(id){if(vo)return;const o=S.orders.find(o=>o.oid===id);if(!o)return;d=JSON.parse(JSON.stringify(o));loadForm();tab(0);toast('Order loaded - check it, then preview the invoice')}
 function dro(id){if(od===id){S.orders=S.orders.filter(o=>o.oid!==id);od=-1;save()}else od=id;renderOrders()}
@@ -543,7 +543,11 @@ try{const f=new File([t],nm,{type:'application/json'});if(navigator.canShare&&na
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);bkMark();renderBk();toast('Backup file saved')}
 $('bf').onclick=bkFile;
 $('bfi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('br').value=r.result;toast('File loaded. Now tap Restore backup twice')};r.readAsText(f);e.target.value=''};
-loadForm();
+/* ---------- keep an unsaved bill if the phone closes the app ---------- */
+function saveDraft(){if(vo)return;try{const has=!d.saved&&!d.edit&&(d.name||d.phone||d.items.length||d.rec||d.del||d.dv||d.tm);if(has)localStorage.setItem('bzdraft',JSON.stringify({d,t:Date.now()}));else localStorage.removeItem('bzdraft')}catch(e){}}
+setInterval(saveDraft,2000);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveDraft()});addEventListener('pagehide',saveDraft);
+let draftBack=false;try{const x=JSON.parse(localStorage.getItem('bzdraft'));if(x&&x.d&&Array.isArray(x.d.items)&&!vo&&(x.t||0)>Date.now()-7*864e5){d=Object.assign(newDraft(),x.d);draftBack=true}}catch(e){}
+loadForm();if(draftBack)toast('Unsaved bill restored – check the date');
 $('ver').onclick=async()=>{toast('Checking for update…');try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}setTimeout(()=>location.reload(),600)};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
